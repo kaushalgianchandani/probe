@@ -1,6 +1,6 @@
 # PROBE performance log
 
-Default location is `<model-root>/PROBE.md`. Keep this template blank in the skill directory. Give each baseline an ID and retain earlier baselines when the setup changes.
+Default location is `<model-root>/PROBE_LOG.md`. Keep this template blank in the skill directory. Give each baseline an ID and retain earlier baselines when the setup changes.
 
 ## Baseline
 

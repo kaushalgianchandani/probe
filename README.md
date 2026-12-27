@@ -2,7 +2,7 @@
 
 <p align="center"><strong>Profile · Rank · Optimize · Benchmark · Evaluate</strong></p>
 
-PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science.
+PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science. You can optimize the whole model, a calculation that spans several routines, or a single **subroutine, function, method or computational kernel**.
 
 ## Get started
 
@@ -17,7 +17,7 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 | `$probe resume` | Check the saved inventory and continue from the next test. |
 | `$probe contribute` | Check for duplicates and draft a [GitHub Discussion or reply](#contributing) for your review. |
 
-By default PROBE looks at the whole model. Add a routine name or a calculation after the audit, optimize or history command to narrow the scope. For example, `$probe history pressure gradient` lists earlier attempts across the routines involved.
+PROBE looks at the whole model by default. To narrow an audit, optimization or history search, append a target to the command. For example, use `advect_tracer` to focus on one routine or `tracer advection` to follow the calculation across routines.
 
 Append `verbose` to see the updated table after each decision, or `quiet` for final results only.
 
@@ -33,7 +33,7 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 
 The **inventory** ranks pending ideas and highlights the active test. The **history** records each completed attempt, including failures and inconclusive results. PROBE checks earlier attempts before recommending a repeat and explains what changed.
 
-PROBE reads and saves the baseline, inventory and history in **`<model-root>/PROBE.md`** by default. You can specify a different log. The skill ships with a [blank template](templates/performance-ledger.md). Only an authorized optimization run creates or updates the model log.
+PROBE reads and saves the baseline, inventory and history in **`<model-root>/PROBE_LOG.md`** by default. You can specify a different log. The skill ships with a [blank template](templates/performance-ledger.md). Only an authorized optimization run creates or updates the model log.
 
 ## Contributing
 

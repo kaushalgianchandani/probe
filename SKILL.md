@@ -16,7 +16,7 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 
 ## Model log
 
-Read and save the baseline, inventory and experiment history in **`<model-root>/PROBE.md`**. Use the model checkout’s top level even when invoked from a subdirectory. In Git, run `git rev-parse --show-toplevel` from the model directory. For a non-Git model use its project root. Use another log only when the user or project explicitly specifies one. Never store model records in the installed skill or edit its [blank template](templates/performance-ledger.md).
+Read and save the baseline, inventory and experiment history in **`<model-root>/PROBE_LOG.md`**. Use the model checkout’s top level even when invoked from a subdirectory. In Git, run `git rev-parse --show-toplevel` from the model directory. For a non-Git model use its project root. Use another log only when the user or project explicitly specifies one. Never store model records in the installed skill or edit its [blank template](templates/performance-ledger.md).
 
 Use the same path across sessions and commands. Only authorized optimization work may create the log from the template or update it. Preserve existing entries. If the root is unclear or writing is unavailable, report the limitation and keep results in chat. Audits, history lookups and reviews never create a log.
 
