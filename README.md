@@ -31,9 +31,11 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 
 ## Tracking progress
 
-The **inventory** ranks pending ideas and highlights the active test. The **history** records each completed attempt, including failures and inconclusive results. PROBE checks earlier attempts before recommending a repeat and explains what changed.
+**`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.
 
-PROBE reads and saves the baseline, inventory and history in **`<model-root>/PROBE_LOG.md`** by default. You can specify a different log. The skill ships with a [blank template](templates/performance-ledger.md). Only an authorized optimization run creates or updates the model log.
+The log records the **baseline** setup and timing. The **inventory** ranks pending ideas and highlights the active test. The **history** records results and decisions, including failed and inconclusive tests.
+
+PROBE uses `<model-root>/PROBE_LOG.md` by default. You can specify another path. Only an authorized optimization run creates or updates the log. See the [blank template](templates/performance-ledger.md).
 
 ## Contributing
 
