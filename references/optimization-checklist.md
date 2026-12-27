@@ -1,6 +1,6 @@
 # GCM optimization checklist
 
-Start with a measured cost or a failed numerical check. Choose the questions that fit the evidence. Expand a question’s experiment before editing code.
+Start with a measured cost or a failed numerical check. Choose the questions that fit the evidence. Expand a question’s experiment before editing code. See the [catalogue](catalogue/index.md) for results from similar experiments.
 
 Keep this list reusable. Copy selected questions to the model’s performance log and tick them there once tested. Record the outcome separately. A completed check can rule out a change.
 

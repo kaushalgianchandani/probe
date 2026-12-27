@@ -10,14 +10,13 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 
 | Command | What it does |
 |---|---|
-| `$probe` | Find bottlenecks and recommend a test. Read-only. |
-| `$probe optimize` | Test one change at a time within your compute budget. |
-| **`$probe optimize verbose`** | Show each step, paired timings and reasons for accepting or rejecting a change. |
-| `$probe review` | Check existing benchmark evidence. |
+| `$probe` | Identify bottlenecks and recommend a test. Read-only. |
+| `$probe optimize` | Test one optimization at a time within your compute budget. |
+| `$probe review` | Evaluate existing benchmark evidence. |
 | `$probe resume` | Continue from the last recorded test. |
-| `$probe contribute` | Check whether your optimization is already documented or discussed. Draft a [GitHub Discussion post or reply](#contributing) for you to review and share. |
+| `$probe contribute` | Check for duplicates and draft a [GitHub Discussion or reply](#contributing) for your review. |
 
-Append `verbose` to any command for details or `quiet` for final findings only.
+Append `verbose` for step-by-step progress or `quiet` for final results only.
 
 ## How it works
 
@@ -29,15 +28,11 @@ Append `verbose` to any command for details or `quiet` for final findings only.
 
 ## Contributing
 
-Have a technique another model could use? Suggest a **checklist question** for an idea or a **catalogue entry** for a reproducible result. A well-tested failure can be useful too.
+Have a technique another GCM could use? Suggest a **checklist question** for an idea or a **catalogue entry** for a reproducible result. A well-tested failure can help too!
 
-Sharing is optional. If you already use a local performance log, PROBE may mark a result worth sharing there. It never asks you to contribute during a run.
+**`$probe contribute`** checks the checklist, catalogue and [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions) for duplicates. It scans titles, reads likely matches and flags incomplete searches. If you have something new to add, it drafts a topic or reply for your review. Searching Discussions requires a GitHub connector or an authenticated GitHub CLI.
 
-**`$probe contribute`** checks the checklist, catalogue and available [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). It recommends skipping duplicates or drafts a topic or reply for your review.
-
-The agent reads titles first, opens likely matches and flags incomplete searches. It sends no model data to GitHub and never posts or opens a pull request. The lookup needs a GitHub connector or authenticated GitHub CLI.
-
-Review the draft and post only what you have permission to share. Repository members can read submissions. Maintainers select entries for the catalogue.
+Sharing is optional. PROBE may flag a result in your existing local log without interrupting your run. It never sends model data to GitHub, posts a draft or opens a pull request. If you decide to post, share only what you have permission to disclose to repository members. Maintainers select catalogue entries.
 
 ## Resources
 
