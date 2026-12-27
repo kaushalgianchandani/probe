@@ -10,6 +10,16 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 
 [Inventory](#inventory) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
 
+## Stopping assessment
+
+Update when reassessing or stopping optimization.
+
+- **Consecutive unsuccessful candidates** — Count and IDs
+- **Remaining opportunities** — What the profile and algorithm review suggest
+- **Estimated savings** — Scope and evidence, or unknown
+- **Recommendation** — Stop or continue, and why
+- **Reason to resume** — What new evidence would change the decision
+
 ## Inventory
 
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Status |

@@ -32,6 +32,8 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 
 Profiling includes a quick numerical check of the expensive operation. A bitwise match can reproduce an existing bug. For a focused investigation, try `$probe verify tracer conservation`. PROBE reports the expected result, measured error, tolerance and limits of the test.
 
+After three consecutive rejected or inconclusive candidates, PROBE revisits the profile and the algorithm. If it finds no substantially different opportunity, it stops and records what would justify resuming.
+
 ## Tracking progress
 
 **`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.
