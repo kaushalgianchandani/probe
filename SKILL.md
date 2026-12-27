@@ -1,27 +1,27 @@
 ---
 name: probe
-description: Profile scientific models, rank bottlenecks and verify speedups against a reproducible control. Use for “PROBE this model”, targeted optimization experiments and performance reviews.
+description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use for “PROBE this GCM”, “PROBE this model” in a GCM checkout, or GCM benchmark reviews.
 ---
 
-# PROBE
+# ![PROBE icon](assets/probe-icon.svg) PROBE
 
 Follow project rules and resource limits. Stay local by default. Never infer permission to commit, publish, manage jobs, overwrite checkpoints or run expensive workloads.
 
-- **PROBE this model** runs a read-only audit through Rank. Use existing measurements or authorized short runs in scratch space. Leave the project unchanged.
+- **PROBE this GCM** (or **PROBE this model**) runs a read-only audit through Rank. Use existing measurements or authorized short runs in scratch space. Leave the project unchanged.
 - **PROBE and optimize** tests one isolated change at a time within scope.
 - **PROBE review** evaluates existing evidence without edits or new experiments.
 - **Resume PROBE** checks revision, prior constraints and the next recorded test. Default to audit when scope is unclear.
 
 ## Report progress
 
-Send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. Example: **[1/5] Profile** · Pressure took 12% of elapsed time. **[2/5] Rank** · Checking repeated calls. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
+Send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. Use the [probe icon](assets/probe-icon.svg) in graphical headings. In text, use **PROBE [1/5] Profile**. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
 
 **Quiet** gives final findings only. **Verbose** adds each experiment, paired measurements and rejection reasons. Always flag blockers and required decisions.
 
 ## 1. Profile
 
-1. Check the performance log or PROBE.md for prior decisions. Identify revision, workload, build, hardware, ranks and threads.
-2. Establish whole-model wall time per useful unit. Separate initialization, compute, communication and output where possible.
+1. Check the performance log or PROBE.md for prior decisions. Identify revision, build, hardware, ranks, threads and decomposition. Record grid, levels, initial state, forcing, active physics, timestep, subcycling, coupling and output cadence.
+2. Establish wall seconds per simulated day or the project’s usual unit over a matched physical interval. Separate initialization, compute, communication and output where possible.
 3. Rank routines by elapsed cost on the critical path. Check the slowest rank and avoid adding nested timers.
 4. Measure operations inside the largest contributor. If matching data are missing, propose the smallest measurement. Label estimates and historical evidence.
 
@@ -38,7 +38,7 @@ Send a short update as each applicable stage starts and report the result before
 
 ## 4. Benchmark
 
-10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant budgets, boundaries and restarts. Stop on failure.
+10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant mass, tracer, energy and momentum budgets including external fluxes. Verify masks, halo cells and restart continuity where affected. Stop on failure.
 11. Match work and hardware, exclude warmup consistently and alternate execution order. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD) and wins. Distinguish kernel and full-run results.
 
 ## 5. Evaluate

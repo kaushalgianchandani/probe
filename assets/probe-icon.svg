@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 200 200">
+  <title>PROBE</title>
+  <rect width="200" height="200" rx="42" fill="#002b36"/>
+  <path d="M155 45 Q180 20 203 32" fill="none" stroke="#fdf6e3" stroke-width="13"/>
+  <g transform="translate(32 168) rotate(-45) scale(1.05 1.35)">
+    <path d="M0 0L38 -5V5Z" fill="#fdf6e3" stroke="#002b36" stroke-width="2"/>
+    <path d="M29 -6L75 -14V14L29 6Z" fill="#ffca64" stroke="#002b36" stroke-width="3"/>
+    <rect x="137" y="-9" width="34" height="18" rx="5" fill="#93a1a1"/>
+    <rect x="74" y="-17" width="77" height="34" rx="10" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
+    <rect x="66" y="-24" width="13" height="48" rx="5" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
+    <path d="M91 -7V7 M100 -7V7 M109 -7V7 M118 -7V7" stroke="#002b36" stroke-width="4" stroke-linecap="round"/>
+    <rect x="131" y="-14" width="8" height="28" fill="#ffca64"/>
+    <circle r="8" fill="#002b36" stroke="#ffcd69" stroke-width="2.5"/>
+    <circle r="3.5" fill="#ffcd69"/>
+  </g>
+</svg>

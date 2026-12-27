@@ -1,8 +1,10 @@
-# Where to look for speedups
+# Where to look for GCM speedups
 
 Start with the largest measured cost on the path that determines elapsed time. Match the evidence to the rows below. Skip irrelevant rows. Each suggestion is a hypothesis.
 
 ## Computation
+
+Trace the actual timestep. Count calls per simulated day, including dynamics substeps, tracer transport, parameterizations and coupling. Verify that repeated calls see the same state before reusing a result. A second pressure solve after updating layer masses can be essential.
 
 | Observed cost | First experiment | What could invalidate it? |
 |---|---|---|
@@ -24,6 +26,8 @@ Start with the largest measured cost on the path that determines elapsed time. M
 | Halo exchanges dominate | Trace the last write and next read on each side. Test one redundant exchange independently. | Verify corners, wet and dry boundaries, one-row ranks and both restart paths. Waiting may reflect load imbalance. |
 | Several ranks repeat boundary arithmetic | Compare local recomputation with computing on the owner and exchanging results. | A faster shared-memory test may lose on a network. Count bytes and messages. |
 | Uneven work or collective waits | Compare per-rank work and arrival times. Try placement or an evenly divisible rank count before repartitioning. | A change that helps average rank time can slow the last rank. |
+
+For coupled runs, check whether the ocean or atmosphere arrives late at the exchange. Speeding up the waiting component may leave the total time unchanged.
 
 Consider overlap only if useful independent work exists before the receive completes. Consider a different decomposition only after measuring the limits of the current layout.
 
