@@ -1,22 +1,22 @@
 ---
 name: probe
-description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use for “PROBE this GCM”, “PROBE this model” in a GCM checkout, or GCM benchmark reviews.
+description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, optimization experiment or benchmark review.
 ---
 
 # ![PROBE icon](assets/probe-icon.svg) PROBE
 
 Follow project rules and resource limits. Stay local by default. Never infer permission to commit, publish, manage jobs, overwrite checkpoints or run expensive workloads.
 
-- **PROBE this GCM** (or **PROBE this model**) runs a read-only audit through Rank. Use existing measurements or authorized short runs in scratch space. Leave the project unchanged.
-- **PROBE and optimize** tests one isolated change at a time within scope.
-- **PROBE review** evaluates existing evidence without edits or new experiments.
-- **Resume PROBE** checks revision, prior constraints and the next recorded test. Default to audit when scope is unclear.
+- `$probe` runs a read-only audit through Rank. Use existing measurements or authorized short runs in scratch space. Leave the project unchanged.
+- `$probe optimize` tests one isolated change at a time within scope.
+- `$probe review` evaluates existing evidence without edits or new experiments.
+- `$probe resume` checks revision, prior constraints and the next recorded test. Default to audit when scope is unclear.
 
 ## Report progress
 
 Send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. Use the [probe icon](assets/probe-icon.svg) in graphical headings. In text, use **PROBE [1/5] Profile**. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
 
-**Quiet** gives final findings only. **Verbose** adds each experiment, paired measurements and rejection reasons. Always flag blockers and required decisions.
+Append `quiet` for final findings only. Append `verbose` to include each experiment, paired measurements and rejection reasons. Always flag blockers and required decisions.
 
 ## 1. Profile
 

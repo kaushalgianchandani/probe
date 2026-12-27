@@ -6,7 +6,7 @@
 
 PROBE helps coding agents find out what slows down a **general circulation model (GCM)**. It follows one simulated day through the ocean, atmosphere or coupled system, then checks whether a proposed speedup preserves the science.
 
-> **PROBE this GCM.** Find the most expensive part of the timestep and suggest one experiment. Leave the code untouched.
+> `$probe` Find the most expensive part of the timestep and suggest one experiment. Leave the code untouched.
 
 ## From a slow run to a tested change
 
@@ -24,12 +24,15 @@ The default audit stops after **Rank**. Ask for optimization to continue. Agents
 
 Place this directory under the name `probe` in your agent's skills directory. If your agent lacks skill discovery, ask it to read [SKILL.md](SKILL.md).
 
-| Ask your agent | What you get |
+In Codex, invoke PROBE explicitly with `$probe`. Other agents may use their own skill syntax.
+
+| Request | What you get |
 |---|---|
-| **PROBE quiet** | A short list of findings at the end. |
-| **PROBE and optimize verbose** | One change at a time, with paired timings and reasons for each decision. Specify your compute budget first. |
-| **PROBE review** | A check that both runs used matching grids, physics, clocks and output. |
-| **Resume PROBE** | The next test from your performance log. |
+| `$probe` | A read-only audit and a recommended test. |
+| `$probe quiet` | A short list of findings at the end. |
+| `$probe optimize verbose` | One change at a time, with paired timings and reasons for each decision. Specify your compute budget first. |
+| `$probe review` | A check that both runs used matching grids, physics, clocks and output. |
+| `$probe resume` | The next test from your performance log. |
 
 [Read the workflow](SKILL.md) · [Browse optimization ideas](references/optimization-checklist.md) · [Start a performance log](templates/performance-ledger.md)
 
