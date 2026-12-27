@@ -15,7 +15,7 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 | **`$probe optimize verbose`** | Show each step, paired timings and reasons for accepting or rejecting a change. |
 | `$probe review` | Check existing benchmark evidence. |
 | `$probe resume` | Continue from the last recorded test. |
-| `$probe contribute` | Check for duplicates and draft a topic or reply. Nothing is posted. |
+| `$probe contribute` | Check whether your optimization is already documented or discussed. Draft a [GitHub Discussion post or reply](#contributing) for you to review and share. |
 
 Append `verbose` to any command for details or `quiet` for final findings only.
 
