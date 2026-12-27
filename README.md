@@ -4,7 +4,7 @@
 
 PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science.
 
-## <img src="assets/probe-icon.svg" width="26" height="26" alt=""> Get started
+## Get started
 
 Install this folder as `probe` in your agent’s skills directory, or ask your agent to read [SKILL.md](SKILL.md). Open your model checkout and start with `$probe` in Codex. Other agents may use different syntax.
 
@@ -15,11 +15,11 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 | **`$probe optimize verbose`** | Show each step, paired timings and reasons for accepting or rejecting a change. |
 | `$probe review` | Check existing benchmark evidence. |
 | `$probe resume` | Continue from the last recorded test. |
-| `$probe contribute` | Draft a contribution locally for your review. |
+| `$probe contribute` | Check for duplicates and draft a topic or reply. Nothing is posted. |
 
 Append `verbose` to any command for details or `quiet` for final findings only.
 
-## <img src="assets/probe-icon.svg" width="26" height="26" alt=""> How it works
+## How it works
 
 1. **Profile** a representative run and locate the most expensive operations.
 2. **Rank** experiments by expected time saved across the model, risk and effort. The default audit stops here.
@@ -33,9 +33,11 @@ Have a technique another model could use? Suggest a **checklist question** for a
 
 Sharing is optional. If you already use a local performance log, PROBE may mark a result worth sharing there. It never asks you to contribute during a run.
 
-`$probe contribute` checks the checklist and catalogue for duplicates, then drafts a Discussion title and body from existing evidence. It never posts or opens a pull request. Review the draft, remove sensitive details and share only material you have permission to distribute.
+**`$probe contribute`** checks the checklist, catalogue and available [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). It recommends skipping duplicates or drafts a topic or reply for your review.
 
-Search [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions) first. Reply to a related thread or start one there. Repository members can read what you post. Maintainers select contributions for inclusion. No pull request is needed.
+The agent reads titles first, opens likely matches and flags incomplete searches. It sends no model data to GitHub and never posts or opens a pull request. The lookup needs a GitHub connector or authenticated GitHub CLI.
+
+Review the draft and post only what you have permission to share. Repository members can read submissions. Maintainers select entries for the catalogue.
 
 ## Resources
 

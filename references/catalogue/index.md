@@ -13,7 +13,7 @@ No entries have been cleared for sharing yet.
 
 ## Contribute a result
 
-Use `$probe contribute` or fill in the [entry template](../../templates/optimization-entry.md) yourself. Leave the ID blank. Review the draft for sensitive information and share cleared results in [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). Add new evidence to an existing discussion when possible. Maintainers review submissions and curate this index.
+Use `$probe contribute` to check for related discussions and draft a reply or new topic. For manual submissions, fill in the [entry template](../../templates/optimization-entry.md) yourself. Leave the ID blank. Review the draft for sensitive information and share cleared results in [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). Add new evidence to an existing discussion when possible. Maintainers review submissions and curate this index.
 
 ## Maintainer notes
 
