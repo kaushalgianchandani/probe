@@ -10,21 +10,27 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 
 | Command | What it does |
 |---|---|
-| `$probe` | Identify bottlenecks and recommend a test. Read-only. |
-| `$probe optimize` | Test one optimization at a time within your compute budget. |
+| `$probe` | Show the ranked inventory and the first test. Read-only. |
+| `$probe optimize` | Work through the inventory one change at a time within your compute budget. |
 | `$probe review` | Evaluate existing benchmark evidence. |
-| `$probe resume` | Continue from the last recorded test. |
+| `$probe resume` | Check the saved inventory and continue from the next test. |
 | `$probe contribute` | Check for duplicates and draft a [GitHub Discussion or reply](#contributing) for your review. |
 
-Append `verbose` for step-by-step progress or `quiet` for final results only.
+Append `verbose` to see the updated table after each decision, or `quiet` for final results only.
 
 ## How it works
 
 1. **Profile** a representative run and locate the most expensive operations.
-2. **Rank** experiments by expected time saved across the model, risk and effort. The default audit stops here.
+2. **Rank** all credible candidates by expected time saved across the model, risk and effort. The default audit stops here.
 3. **Optimize** one operation while preserving the physics and numerical scheme.
 4. **Benchmark** correctness first, then compare paired timings on matched hardware.
-5. **Evaluate** whether the gain exceeds timing noise. Report accuracy and runtime separately.
+5. **Evaluate** the evidence, update priorities and test compatible winners together.
+
+## Tracking progress
+
+PROBE shows the full inventory up front and highlights the **active** experiment. Each row separates expected impact from measured savings. Combined changes get their own benchmark because savings can overlap.
+
+When the project allows local notes, PROBE keeps the inventory and evidence in the model’s existing performance log or [`PROBE.md`](templates/performance-ledger.md). A new session can pick up where you left off.
 
 ## Contributing
 
@@ -37,7 +43,7 @@ Sharing is optional. PROBE may flag a result in your existing local log without 
 ## Resources
 
 - [Checklist](references/optimization-checklist.md) · Explore computational, mathematical and numerical approaches.
-- [Performance log](templates/performance-ledger.md) · Copy to your model as `PROBE.md` to track tests and resume later.
+- [Performance log](templates/performance-ledger.md) · Track priorities, results and the next test.
 - [Catalogue](references/catalogue/index.md) · Compare tested changes or use the [entry template](templates/optimization-entry.md).
 - [Timing calculator](scripts/benchmark.py) · Put matched times after warmup in a CSV with the header `control,candidate`. Run `python3 scripts/benchmark.py times.csv --unit ms` for timings in milliseconds.
 
