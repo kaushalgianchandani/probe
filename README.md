@@ -1,4 +1,4 @@
-# PROBE
+![PROBE · GCM optimization](assets/probe.svg)
 
 **Profile · Rank · Optimize · Benchmark · Evaluate**
 
