@@ -13,6 +13,10 @@ No entries have been cleared for sharing yet.
 
 ## Contribute a result
 
-Use the [entry template](../../templates/optimization-entry.md). Assign a stable ID and link its title here with the kernel, technique, infrastructure requirements and outcome. Use one file per independently testable change. For a combined benchmark, explicitly identify which effects were isolated.
+Use `$probe contribute` or fill in the [entry template](../../templates/optimization-entry.md) yourself. Leave the ID blank. Review the draft for sensitive information and share cleared results in [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). Add new evidence to an existing discussion when possible. Maintainers review submissions and curate this index.
+
+## Maintainer notes
+
+Assign a stable ID and link its title here with the kernel, technique, infrastructure requirements and outcome. Use one file per independently testable change. For a combined benchmark, explicitly identify which effects were isolated.
 
 Include negative results when they explain a limitation. Distinguish an inconclusive measurement from a slowdown. Cite the evidence and record unknowns. Only add material cleared for distribution. Keep unpublished catalogues outside the shared repository and omit private links and identifiers.

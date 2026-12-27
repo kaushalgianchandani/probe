@@ -1,6 +1,6 @@
 ---
 name: probe
-description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, optimization experiment or benchmark review.
+description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, optimization experiment, benchmark review or contribution draft.
 ---
 
 # ![PROBE icon](assets/probe-icon.svg) PROBE
@@ -11,6 +11,7 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 - `$probe optimize` tests one isolated change at a time within scope.
 - `$probe review` evaluates existing evidence without edits or new experiments.
 - `$probe resume` checks revision, prior constraints and the next recorded test. Default to audit when scope is unclear.
+- `$probe contribute` follows [Contribution drafts](#contribution-drafts) only. Skip the optimization workflow.
 
 ## Report progress
 
@@ -46,4 +47,13 @@ Append `quiet` for final findings only. Append `verbose` to include each experim
 12. Reject correctness failures and reproducible regressions. Treat missing checks, inconsistent repeats or gains within timing noise as inconclusive. A median gain no larger than the MAD warrants caution. Larger gains still need independent confirmation under representative conditions.
 13. Report accuracy gains and runtime costs separately. Give the decision, uncertainty and next test. When authorized, record completed checks and all outcomes in the model’s log or a project copy of the [ledger](templates/performance-ledger.md). After rejection, try the next ranked candidate within scope. Repeat or defer inconclusive tests. Reprofile after adoption. Stop when scope or budget ends, or remaining gains cannot justify their cost.
 
-Suggest reusable questions for the checklist and documented outcomes for the catalogue. Keep shared references unchanged during investigations. Never transfer private findings or identifiers into shared files without explicit approval.
+Keep shared references unchanged. Never prompt for contributions during normal use. If already updating an authorized local log, silently mark a result as a catalogue candidate only when it is reproducible, transferable, checked for correctness and distinct from existing entries.
+
+## Contribution drafts
+
+Only on `$probe contribute`, use existing evidence. Do not run new tests. Check the [checklist](references/optimization-checklist.md) and [catalogue](references/catalogue/index.md) for duplicates. For a match, draft only the new evidence or explain why no update is needed. Scope the duplicate check to the references you inspected.
+
+- For an idea, give the symptom, smallest experiment and a failure the check would catch.
+- For a verified result, use the [entry template](templates/optimization-entry.md). Include reproducible negative results. If evidence is insufficient, identify the gap and keep the proposal a checklist question.
+
+Omit private details, unpublished results, credentials and identifying paths. Use only material cleared for sharing. If clearance is uncertain, give a generic outline and flag what needs review. Return one ready-to-paste Discussion title and body in chat unless the user requests a local file. Use the title “Checklist — [technique]” or “Catalogue — [kernel] — [technique]”. Fill in the body from the approved evidence, including where the technique applies and where it fails. Keep private review notes outside the draft. For an existing thread supplied by the user, prepare a reply instead. Leave submission to the user through [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions). Never post, open a PR or edit the shared catalogue in this mode.
