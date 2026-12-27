@@ -1,39 +1,45 @@
-# PROBE performance log
+# PROBE log
 
-Default location is `<model-root>/PROBE_LOG.md`. Keep this template blank in the skill directory. Give each baseline an ID and retain earlier baselines when the setup changes.
+Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blank.
 
-## Baseline
+## Current decision
 
-- Baseline ID, revision, build, inputs, hardware, ranks, threads and decomposition
-- Grid, vertical levels, forcing, physics, timestep, subcycling and output cadence
-- Wall time per simulated day or orbit, measured bottleneck, scope and remaining budget
+- **Scope and baseline** — Target, baseline ID and remaining budget
+- **Decision** — What the evidence supports and what remains uncertain
+- **Next test** — ID, command, stopping criterion and any blocker. Include a job or session ID for a running test.
+
+[Inventory](#inventory) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
 
 ## Inventory
 
-| Rank | ID | Target | Candidate | Expected impact | Status |
-|---|---|---|---|---|---|
-| 1 | A | | | | Pending |
+| Rank | ID | Kind | Target | Proposed test | Expected impact | Status |
+|---|---|---|---|---|---|---|
 
-Keep IDs fixed when reranking. Use Pending, **Active** (one test) or Deferred. Name the routine or calculation under Target. Give retests and combinations new IDs and link earlier attempts.
-
-**Next test** — Record the candidate ID, command, stopping criterion and any blocker. For a running test, include its job or session ID.
+Use Performance or Numerical for Kind. Use Pending, **Active**, Paused or Deferred for Status. Keep one active test. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Experiment history
 
-Move each finished attempt here under its original ID. Keep earlier results, including failures. Use Recommended, Rejected or Inconclusive. Record adoption separately.
-
-| ID | Date | Baseline | Target | Change | Measured saving and scope | Decision and reason |
+| ID | Date | Kind | Baseline | Target | Measured result and scope | Decision |
 |---|---|---|---|---|---|---|
 
-Label savings by routine, calculation or whole model. Write “untimed” if a check failed before timing. Link each row to its evidence below or in existing logs.
+Move completed tests here, newest first. Link each ID to its evidence. Include failures and inconclusive results. Use Recommended or Rejected for performance decisions and Pass or Fail for numerical checks. Either can be Inconclusive. Record adoption separately.
+
+## Baselines
+
+Give each distinct setup an ID. Retain earlier baselines.
+
+- Revision, build, inputs, hardware, ranks, threads and decomposition
+- Grid, levels, forcing, physics, timestep, coupling and output cadence
+- For performance tests, timing unit, interval and measured bottleneck
+
+## Evidence
+
+Use one heading per ID or link to an existing run note. Record shared settings once. Include only applicable details.
 
 ### Evidence for ID
 
-- Relevant setup differences, prior IDs and reason for any retest
-- [ ] Checklist item and evidence from the measured routine
-- Applicable catalogue ID, if any, and which technical assumptions hold here
-- Change or combination and reproduction command
-- Correctness criterion, measured differences and pending checks
-- Warmup, paired timings, median paired reduction, MAD, wins and measured scope
-- Verdict (recommend, reject or inconclusive), reason and next test
-- Adoption status and new baseline revision, if adopted
+- Hypothesis, relevant prior IDs, reason for retest and setup differences
+- Operation, test or change, reproduction command and evidence location
+- Expected result, tolerance, measured difference with units and checks still pending
+- For performance, warmup, paired timings, median reduction, MAD, wins and timing scope
+- Decision, limitations, next action and adoption revision if applicable

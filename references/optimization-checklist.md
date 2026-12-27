@@ -299,6 +299,8 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
 ## Numerical
 
+For a suspected correctness issue, use the relevant [numerical check](numerical-checklist.md) before timing a change.
+
 - [ ] Does round-off accumulate in a repeated sum?
 
   <details>

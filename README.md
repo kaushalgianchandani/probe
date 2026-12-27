@@ -12,7 +12,8 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 |---|---|
 | `$probe` | Show the ranked inventory and the first test. Read-only. |
 | `$probe optimize` | Work through the inventory one change at a time within your compute budget. |
-| `$probe history` | List past experiments, measured savings and decisions. Read-only. |
+| `$probe verify` | Test a numerical property or investigate a suspected error without changing model code. |
+| `$probe history` | List past performance and numerical findings. Read-only. |
 | `$probe review` | Assess whether existing benchmarks support their conclusions. |
 | `$probe resume` | Check the saved inventory and continue from the next test. |
 | `$probe contribute` | Check for duplicates and draft a [GitHub Discussion or reply](#contributing) for your review. |
@@ -29,25 +30,28 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 4. **Benchmark** correctness first, then compare paired timings on matched hardware.
 5. **Evaluate** the evidence, update priorities and test compatible winners together.
 
+Profiling includes a quick numerical check of the expensive operation. A bitwise match can reproduce an existing bug. For a focused investigation, try `$probe verify tracer conservation`. PROBE reports the expected result, measured error, tolerance and limits of the test.
+
 ## Tracking progress
 
 **`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.
 
-The log records the **baseline** setup and timing. The **inventory** ranks pending ideas and highlights the active test. The **history** records results and decisions, including failed and inconclusive tests.
+Start at the top for the current decision and next test. The inventory lists pending work. The history separates performance and numerical findings by type and links to detailed evidence, including failed and inconclusive tests.
 
-PROBE uses `<model-root>/PROBE_LOG.md` by default. You can specify another path. Only an authorized optimization run creates or updates the log. See the [blank template](templates/performance-ledger.md).
+PROBE uses `<model-root>/PROBE_LOG.md` by default. You can specify another path. Only an authorized optimization or verification run creates or updates the log. See the [blank template](templates/performance-ledger.md).
 
 ## Contributing
 
 Have a technique another GCM could use? Suggest a **checklist question** for an idea or a **catalogue entry** for a reproducible result. A well-tested failure can help too!
 
-**`$probe contribute`** checks the checklist, catalogue and [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions) for duplicates. It scans titles, reads likely matches and flags incomplete searches. If you have something new to add, it drafts a topic or reply for your review. Searching Discussions requires a GitHub connector or an authenticated GitHub CLI.
+**`$probe contribute`** checks the relevant checklist, catalogue and [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions) for duplicates. It scans titles, reads likely matches and flags incomplete searches. If you have something new to add, it drafts a topic or reply for your review. Searching Discussions requires a GitHub connector or an authenticated GitHub CLI.
 
 Sharing is optional. PROBE may flag a result in your existing local log without interrupting your run. It never sends model data to GitHub, posts a draft or opens a pull request. If you decide to post, share only what you have permission to disclose to repository members. Maintainers select catalogue entries.
 
 ## Resources
 
-- [Checklist](references/optimization-checklist.md) · Explore computational, mathematical and numerical approaches.
+- [Numerical checklist](references/numerical-checklist.md) · Check physical expectations, budgets and convergence.
+- [Optimization checklist](references/optimization-checklist.md) · Explore computational, mathematical and numerical approaches.
 - [Performance log](templates/performance-ledger.md) · Track the baseline, pending tests and experiment history.
 - [Catalogue](references/catalogue/index.md) · Compare tested changes or use the [entry template](templates/optimization-entry.md).
 - [Timing calculator](scripts/benchmark.py) · Put matched times after warmup in a CSV with the header `control,candidate`. Run `python3 scripts/benchmark.py times.csv --unit ms` for timings in milliseconds.
