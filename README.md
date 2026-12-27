@@ -43,7 +43,15 @@ In Codex, invoke PROBE explicitly with `$probe`. Other agents may use their own 
 
 ## Share a strategy, keep a record
 
-The [optimization checklist](references/optimization-checklist.md) collects techniques that GCM developers can use across models. To contribute a technique, describe when it applies, the smallest experiment, what can go wrong and how to verify the result.
+The [optimization checklist](references/optimization-checklist.md) collects techniques that GCM developers can use across models. Choose an approach based on the symptom.
+
+| Approach | Example question |
+|---|---|
+| [Computational](references/optimization-checklist.md#computational) | Are neighboring ranks exchanging a field that has not changed? |
+| [Mathematical](references/optimization-checklist.md#mathematical) | Can a physical bound simplify a costly inverse calculation? |
+| [Numerical](references/optimization-checklist.md#numerical) | Does rounding in a column sum explain a local conservation error? |
+
+To contribute a technique, describe when it applies, the smallest experiment, what can go wrong and how to verify the result.
 
 The [optimization catalogue](references/catalogue/index.md) connects measured results to the grid, kernel, memory layout and communication routines that made them possible. Use the [entry template](templates/optimization-entry.md) to document a transferable result, including a rejected experiment. Keep private results outside the shared repository.
 

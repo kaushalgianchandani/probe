@@ -1,12 +1,20 @@
 # GCM optimization checklist
 
-Start with the routine that limits elapsed time. Choose only the questions that fit its measured cost. Expand a question’s experiment before editing code.
+Start with a measured cost or a failed numerical check. Choose the questions that fit the evidence. Expand a question’s experiment before editing code.
 
 Keep this list reusable. Copy selected questions to the model’s performance log and tick them there once tested. Record the outcome separately. A completed check can rule out a change.
 
 For each new item, give a measurable symptom, one experiment and a failure mode that the verification can detect.
 
-## Redundant computation
+| Approach | When to use it |
+|---|---|
+| [Computational](#computational) | Repeated work, memory traffic, communication or output limits throughput. |
+| [Mathematical](#mathematical) | An expensive function or solver dominates the calculation. |
+| [Numerical](#numerical) | A budget fails, small signals disappear or results depend on summation order. |
+
+## Computational
+
+### Redundant computation
 
 - [ ] Do identical inputs reach the same routine twice?
 
@@ -60,61 +68,7 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
-## Algorithms and iterative solvers
-
-- [ ] Can a better initial estimate reduce iterations?
-
-  <details>
-  <summary>Experiment and checks</summary>
-
-  **Look for** — Measure iterations per column and identify slow columns.
-
-  **Try** — Seed the same solver with a quantity already available at this stage. Keep tolerances and iteration limits fixed.
-
-  **Verify** — Compare residuals and the converged solution for cold starts and restarts. Check that both reach the same physical solution.
-
-  </details>
-
-- [ ] Does the solver continue after convergence?
-
-  <details>
-  <summary>Experiment and checks</summary>
-
-  **Look for** — Log the original stopping conditions and iteration counts on representative columns.
-
-  **Try** — Check for a redundant iteration after every required condition has been met.
-
-  **Verify** — Preserve minimum iterations and final updates. Check difficult columns, global convergence and failure handling.
-
-  </details>
-
-- [ ] Can equivalent arithmetic reduce expensive operations?
-
-  <details>
-  <summary>Experiment and checks</summary>
-
-  **Look for** — Use a profile and generated code to confirm repeated divisions, powers or function evaluations.
-
-  **Try** — Test one algebraically equivalent expression at the same precision.
-
-  **Verify** — Check cancellation, extreme inputs and conservation. Define tolerances before changing arithmetic order.
-
-  </details>
-
-- [ ] Can repeated coordinate transformations be avoided?
-
-  <details>
-  <summary>Experiment and checks</summary>
-
-  **Look for** — Count conversions between grid and geographic components within one update.
-
-  **Try** — Reuse a transformation only at the same location, orientation and time level.
-
-  **Verify** — Check vector direction and flux continuity at staggered faces, poles and tile boundaries where applicable.
-
-  </details>
-
-## Memory access and vectorization
+### Memory access and vectorization
 
 - [ ] Does the inner loop access contiguous memory?
 
@@ -181,7 +135,7 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
-## Parallel work and communication
+### Parallel work and communication
 
 - [ ] Does each stencil need every exchanged halo?
 
@@ -261,7 +215,7 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
-## Output and initialization
+### Output and initialization
 
 - [ ] Do startup or output dominate elapsed time?
 
@@ -273,5 +227,100 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
   **Try** — Compare a different buffering or file layout at fixed cadence and precision.
 
   **Verify** — Verify contents, peak memory, checkpoint compatibility and restart continuity. Report startup and steady integration separately.
+
+  </details>
+
+## Mathematical
+
+- [ ] Can a better initial estimate reduce iterations?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Measure iterations per column and identify slow columns.
+
+  **Try** — Seed the same solver with a quantity already available at this stage. Keep tolerances and iteration limits fixed.
+
+  **Verify** — Compare residuals and the converged solution for cold starts and restarts. Check that both reach the same physical solution.
+
+  </details>
+
+- [ ] Does the solver continue after convergence?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Log the original stopping conditions and iteration counts on representative columns.
+
+  **Try** — Check for a redundant iteration after every required condition has been met.
+
+  **Verify** — Preserve minimum iterations and final updates. Check difficult columns, global convergence and failure handling.
+
+  </details>
+
+- [ ] Can equivalent arithmetic reduce expensive operations?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Use a profile and generated code to confirm repeated divisions, powers or function evaluations.
+
+  **Try** — Test one algebraically equivalent expression at the same precision.
+
+  **Verify** — Check cancellation, extreme inputs and conservation. Define tolerances before changing arithmetic order.
+
+  </details>
+
+- [ ] Can repeated coordinate transformations be avoided?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count conversions between grid and geographic components within one update.
+
+  **Try** — Reuse a transformation only at the same location, orientation and time level.
+
+  **Verify** — Check vector direction and flux continuity at staggered faces, poles and tile boundaries where applicable.
+
+  </details>
+
+- [ ] Does a physical bound allow a cheaper evaluation of an expensive function?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Profile roots, powers and transcendental functions. Express the input as a dimensionless ratio. For example, a layer can be thin relative to the local radius even when its thickness varies widely.
+
+  **Try** — First look for an exact simplification. If the project permits approximations, derive a bound on the truncation error over a stated interval. Use that bound to choose a cutoff for a polynomial or series. Keep the original evaluation outside the interval.
+
+  **Verify** — Compare with a higher-precision reference at zero, at extremes and on both sides of the cutoff. Check round-off and any jump at the cutoff. For an inverse, substitute the result into the forward equation. Check conservation and time the full operation including the fallback.
+
+  </details>
+
+## Numerical
+
+- [ ] Does round-off accumulate in a repeated sum?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Check column integrals, cumulative fluxes and parallel reductions. A small global residual can hide larger errors in individual cells.
+
+  **Try** — Replay the same recorded terms in the original order. Compare ordinary, pairwise and compensated (Kahan) sums with a higher-precision reference. If all agree within tolerance, trace the terms entering the sum.
+
+  **Verify** — Measure the worst local error and integrated budget over repeated updates. Check the production compiler flags, since reassociation can erase the compensation. For parallel reductions, vary the rank count and check how partial sums combine. Report the runtime cost separately from the accuracy gain.
+
+  </details>
+
+- [ ] Does subtracting nearly equal quantities erase a physically meaningful difference?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Compare the size of the result with the terms being subtracted. Check thin layers, small perturbations and near-equilibrium forces.
+
+  **Try** — Replay representative inputs against a higher-precision reference. Test a factored expression or a stable library function such as `log1p(x)` for `log(1 + x)`.
+
+  **Verify** — Check the exact zero limit and small departures on both sides where physically allowed. Use absolute error near zero. Verify that a real perturbation still produces the expected sign and magnitude.
 
   </details>
