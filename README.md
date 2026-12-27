@@ -12,9 +12,12 @@ Install this folder as `probe` in your agent’s skills directory, or ask your a
 |---|---|
 | `$probe` | Show the ranked inventory and the first test. Read-only. |
 | `$probe optimize` | Work through the inventory one change at a time within your compute budget. |
-| `$probe review` | Evaluate existing benchmark evidence. |
+| `$probe history` | List past experiments, measured savings and decisions. Read-only. |
+| `$probe review` | Assess whether existing benchmarks support their conclusions. |
 | `$probe resume` | Check the saved inventory and continue from the next test. |
 | `$probe contribute` | Check for duplicates and draft a [GitHub Discussion or reply](#contributing) for your review. |
+
+By default PROBE looks at the whole model. Add a routine name or a calculation after the audit, optimize or history command to narrow the scope. For example, `$probe history pressure gradient` lists earlier attempts across the routines involved.
 
 Append `verbose` to see the updated table after each decision, or `quiet` for final results only.
 
@@ -28,9 +31,9 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 
 ## Tracking progress
 
-PROBE shows the full inventory up front and highlights the **active** experiment. Each row separates expected impact from measured savings. Combined changes get their own benchmark because savings can overlap.
+The **inventory** ranks pending ideas and highlights the active test. The **history** records each completed attempt, including failures and inconclusive results. PROBE checks earlier attempts before recommending a repeat and explains what changed.
 
-When the project allows local notes, PROBE keeps the inventory and evidence in the model’s existing performance log or [`PROBE.md`](templates/performance-ledger.md). A new session can pick up where you left off.
+PROBE reads and saves the baseline, inventory and history in **`<model-root>/PROBE.md`** by default. You can specify a different log. The skill ships with a [blank template](templates/performance-ledger.md). Only an authorized optimization run creates or updates the model log.
 
 ## Contributing
 
@@ -43,7 +46,7 @@ Sharing is optional. PROBE may flag a result in your existing local log without 
 ## Resources
 
 - [Checklist](references/optimization-checklist.md) · Explore computational, mathematical and numerical approaches.
-- [Performance log](templates/performance-ledger.md) · Track priorities, results and the next test.
+- [Performance log](templates/performance-ledger.md) · Track the baseline, pending tests and experiment history.
 - [Catalogue](references/catalogue/index.md) · Compare tested changes or use the [entry template](templates/optimization-entry.md).
 - [Timing calculator](scripts/benchmark.py) · Put matched times after warmup in a CSV with the header `control,candidate`. Run `python3 scripts/benchmark.py times.csv --unit ms` for timings in milliseconds.
 

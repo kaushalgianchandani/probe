@@ -1,6 +1,6 @@
 ---
 name: probe
-description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, optimization experiment, benchmark review or contribution draft.
+description: Profile and optimize general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, optimization experiment, history lookup, benchmark review or contribution draft.
 ---
 
 # ![PROBE icon](assets/probe-icon.svg) PROBE
@@ -9,19 +9,32 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 
 - `$probe` runs a read-only audit through Rank. Use existing measurements or authorized short runs in scratch space. Leave the project unchanged.
 - `$probe optimize` works through the ranked inventory within scope and budget. Isolate each change before testing combinations.
+- `$probe history` lists [past experiments](templates/performance-ledger.md#experiment-history) for the requested scope, newest first. Show ID, date, target, change, measured saving and scope, decision and reason. Include failed and inconclusive attempts. If records are missing or partial, say so. Read only the selected log and linked local evidence, then stop. Never edit files, profile or run tests in this mode.
 - `$probe review` evaluates existing evidence without edits or new experiments.
 - `$probe resume` reads the saved inventory. Verify the baseline, inputs, scope and remaining budget. Check any interrupted test before restarting it. Reprofile if the baseline changed and keep old results labeled. Default to audit when scope is unclear.
 - `$probe contribute` follows [Contribution drafts](#contribution-drafts) only. Skip the optimization workflow.
+
+## Model log
+
+Read and save the baseline, inventory and experiment history in **`<model-root>/PROBE.md`**. Use the model checkout’s top level even when invoked from a subdirectory. In Git, run `git rev-parse --show-toplevel` from the model directory. For a non-Git model use its project root. Use another log only when the user or project explicitly specifies one. Never store model records in the installed skill or edit its [blank template](templates/performance-ledger.md).
+
+Use the same path across sessions and commands. Only authorized optimization work may create the log from the template or update it. Preserve existing entries. If the root is unclear or writing is unavailable, report the limitation and keep results in chat. Audits, history lookups and reviews never create a log.
+
+## Scope and prior work
+
+Audit and optimize the whole model by default. Accept a routine name or a calculation spanning several routines after `$probe`, `$probe optimize` or `$probe history`. For a routine, trace its callers and dependencies. For a calculation, follow the data through the relevant routines. Keep experiments within the requested scope. Label local timings and estimate whole-model savings only when the measured time share is known.
+
+Before proposing a test, check the model’s history for the same operation and hypothesis, including earlier names and older log formats. Reuse comparable results. Revisit a completed test only when the user requests it or a relevant condition changed, such as the implementation, workload, compiler, hardware or hypothesis. Link the prior ID and explain why the outcome could differ.
 
 ## Report progress
 
 Unless the user selects `quiet`, send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. Use the [probe icon](assets/probe-icon.svg) in graphical headings. In text, use **PROBE [1/5] Profile**. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
 
-An audit ends with the full [inventory](templates/performance-ledger.md#inventory). In optimize mode, show it when the first test starts and at the end. Highlight the **Active** row, name each new test by ID and report each decision briefly. With `verbose`, refresh the table after each decision and include paired measurements and reasons. With `quiet`, show only the final table and findings. Always flag blockers and required decisions.
+An audit ends with the ranked [inventory](templates/performance-ledger.md#inventory). In optimize mode, show it at the first test and finish with this session’s decisions and remaining work. Highlight the **Active** row and name each test by ID. With `verbose`, refresh the table after each decision and include paired measurements and reasons. With `quiet`, show only the final table and findings. Always flag blockers and required decisions.
 
 ## 1. Profile
 
-1. Read the model’s existing performance log or `PROBE.md` for prior decisions. When authorized to save progress, update that log or start a single local `PROBE.md` in the model from the [template](templates/performance-ledger.md). Otherwise keep the inventory in chat. Audits and reviews never write files. Identify revision, build, hardware, ranks, threads and decomposition. Record grid, levels, initial state, forcing, active physics, timestep, subcycling, coupling and output cadence.
+1. Read the model log if present. Identify revision, build, hardware, ranks, threads and decomposition. Record grid, levels, initial state, forcing, active physics, timestep, subcycling, coupling and output cadence.
 2. Establish wall seconds per simulated day or the project’s usual unit over a matched physical interval. Separate initialization, compute, communication and output where possible.
 3. Rank routines by elapsed cost on the critical path. Check the slowest rank and avoid adding nested timers.
 4. Measure operations inside the largest contributor. If matching data are missing, propose the smallest measurement. Label estimates and historical evidence.
@@ -30,7 +43,7 @@ An audit ends with the full [inventory](templates/performance-ledger.md#inventor
 
 5. First trace the expensive operation, its callers and data dependencies. Look for model-specific opportunities in the equations, physical assumptions, algorithms and parallel layout. Then consult the [checklist](references/optimization-checklist.md) for additional ideas. Consult the [catalogue index](references/catalogue/index.md) and any local index explicitly supplied for this task. Open only entries matching the kernel or infrastructure. Verify dependencies in the current source. Neither reference limits discovery or predicts a speedup.
 6. Consider computational savings, mathematical simplifications and numerical accuracy where relevant. Prefer removing work. Estimate overall saving as time share × fractional reduction, holding other costs fixed. Mark unknowns.
-7. List every distinct candidate supported by the profile or source. Rank by likely whole-model saving, risk and effort. Keep a stable ID when priorities change. Use the inventory columns from the template. Mark estimates as such and leave unmeasured savings blank. If evidence is missing, list the measurement needed instead of inventing candidates.
+7. List every credible untried candidate and justified retest. Rank by likely savings in scope, risk and effort. Keep a stable ID when priorities change. Use the inventory columns from the template. Mark estimates as such and unknown impact as unknown. If evidence is missing, list the measurement needed instead of inventing candidates.
 8. If the baseline fails a budget, isolate the error before timing a change. Give the leading routine, hypothesis, smallest test and failure criterion. Stop here for an audit.
 
 ## 3. Optimize
@@ -39,14 +52,14 @@ An audit ends with the full [inventory](templates/performance-ledger.md#inventor
 
 ## 4. Benchmark
 
-10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant mass, tracer, energy and momentum budgets including external fluxes. Verify masks, halo cells and restart continuity where affected. Stop on failure.
+10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant mass, tracer, energy and momentum budgets including external fluxes. Verify masks, halo cells and restart continuity where affected. If a check fails, stop testing that change, record the failure and verify the baseline before continuing.
 11. Match work and hardware, exclude warmup consistently and alternate execution order. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD) and wins. Distinguish kernel and full-run results.
 
 ## 5. Evaluate
 
 12. Reject correctness failures and reproducible regressions. Treat missing checks, inconsistent repeats or gains within timing noise as inconclusive. A median gain no larger than the MAD warrants caution. Larger gains still need independent confirmation under representative conditions.
-13. Report accuracy gains and runtime costs separately. Give the decision, uncertainty and next test. Update the row and evidence after each decision, including failures. Rerank pending items and record the next test. Repeat or defer inconclusive tests. Continue within scope until the budget ends or remaining gains cannot justify their cost.
-14. When two or more compatible changes pass independently, add a separate combined row. Repeat the same checks and paired timings against the original baseline and compare with the best individual result. Never add percentages. Leave the combination pending if resources run out. Mark a change adopted only when verified in the model, then reprofile.
+13. Report accuracy gains and runtime costs separately. Give the decision, uncertainty and next test. Move each finished attempt from the inventory to experiment history with its ID, baseline, measurements and verdict. Preserve failures and inconclusive results. Give a retest a new ID. Rerank pending items and record the next test. Continue within scope until the budget ends or remaining gains cannot justify their cost.
+14. When two or more compatible changes pass independently, add a separate inventory row for the combination and link its members. Repeat the same checks and paired timings against the original baseline and compare with the best individual result. Never add percentages. Leave the combination pending if resources run out. Mark a change adopted only when verified in the model, then reprofile.
 
 Keep shared references unchanged. Never prompt for contributions during normal use. If already updating an authorized local log, silently mark a result as a catalogue candidate only when it is reproducible, transferable, checked for correctness and distinct from existing entries.
 
