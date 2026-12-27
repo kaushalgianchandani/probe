@@ -1,38 +1,277 @@
-# Where to look for GCM speedups
+# GCM optimization checklist
 
-Start with the largest measured cost on the path that determines elapsed time. Match the evidence to the rows below. Skip irrelevant rows. Each suggestion is a hypothesis.
+Start with the routine that limits elapsed time. Choose only the questions that fit its measured cost. Expand a question’s experiment before editing code.
 
-## Computation
+Keep this list reusable. Copy selected questions to the model’s performance log and tick them there once tested. Record the outcome separately. A completed check can rule out a change.
 
-Trace the actual timestep. Count calls per simulated day, including dynamics substeps, tracer transport, parameterizations and coupling. Verify that repeated calls see the same state before reusing a result. A second pressure solve after updating layer masses can be essential.
+For each new item, give a measurable symptom, one experiment and a failure mode that the verification can detect.
 
-| Observed cost | First experiment | What could invalidate it? |
-|---|---|---|
-| The same inputs reach an expensive routine repeatedly | Count identical calls. Compute once per distinct input and reuse within the same update. | Moving interfaces, masks, different time levels or hidden state can change the result. |
-| Iterative solves dominate | Measure iteration counts. Try a better initial estimate from data already available at that stage. | Keep the convergence test, final equation and safety limits. Check restart dependence. |
+## Redundant computation
+
+- [ ] Do identical inputs reach the same routine twice?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count calls per dynamics substep. Two pressure solves can look identical even when the first updates the state.
+
+  **Try** — Compare all inputs and time levels, including module state. Reuse one result only if the call has no required side effects.
+
+  **Verify** — Check pressure and layer masses after each stage. A mass update invalidates the previous pressure.
+
+  </details>
+
+- [ ] Can a later routine reuse an intermediate result?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Trace a field from its producer to the next routine that reconstructs it.
+
+  **Try** — Pass the existing field through one call and measure the avoided work.
+
+  **Verify** — Compare both fields at the point of use. Check halos and any remap between calls.
+
+  </details>
+
+- [ ] Can a calculation move outside a loop?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Inspect metric and coefficient calculations repeated for each tracer or substep.
+
+  **Try** — Move one invariant expression just outside the innermost loop where its inputs stay fixed.
+
+  **Verify** — Test changing pressure, layer heights and masks. A moving grid can invalidate geometry cached across timesteps.
+
+  </details>
+
+- [ ] Can the model skip inactive cells?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count expensive solves over land, dry cells or levels below the bottom.
+
+  **Try** — Restrict one loop to existing active ranges. Include the cost of branches or indexing.
+
+  **Verify** — Check shallow columns, coastlines and newly active cells. Preserve any required initialization of masked values.
+
+  </details>
+
+## Algorithms and iterative solvers
+
+- [ ] Can a better initial estimate reduce iterations?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Measure iterations per column and identify slow columns.
+
+  **Try** — Seed the same solver with a quantity already available at this stage. Keep tolerances and iteration limits fixed.
+
+  **Verify** — Compare residuals and the converged solution for cold starts and restarts. Check that both reach the same physical solution.
+
+  </details>
+
+- [ ] Does the solver continue after convergence?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Log the original stopping conditions and iteration counts on representative columns.
+
+  **Try** — Check for a redundant iteration after every required condition has been met.
+
+  **Verify** — Preserve minimum iterations and final updates. Check difficult columns, global convergence and failure handling.
+
+  </details>
+
+- [ ] Can equivalent arithmetic reduce expensive operations?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Use a profile and generated code to confirm repeated divisions, powers or function evaluations.
+
+  **Try** — Test one algebraically equivalent expression at the same precision.
+
+  **Verify** — Check cancellation, extreme inputs and conservation. Define tolerances before changing arithmetic order.
+
+  </details>
+
+- [ ] Can repeated coordinate transformations be avoided?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count conversions between grid and geographic components within one update.
+
+  **Try** — Reuse a transformation only at the same location, orientation and time level.
+
+  **Verify** — Check vector direction and flux continuity at staggered faces, poles and tile boundaries where applicable.
+
+  </details>
 
 ## Memory access and vectorization
 
-| Observed cost | First experiment | What could invalidate it? |
-|---|---|---|
-| Repeated thermodynamic or geometry calculations | Cache only the invariant part of the calculation. Compare against recomputing. | Pressure, composition or height may change between samples. Extra memory traffic can cost more than arithmetic. |
-| Poor vectorization or strided memory access | Inspect compiler reports. Sweep the contiguous dimension across independent columns while preserving vertical dependencies. | Changed reduction order, array temporaries, partial columns or compiler-specific gains. |
-| Large temporary arrays or repeated passes | Inspect generated code for copies. Try one local scalar or fuse adjacent independent loops. | The compiler may already do it. More live values can slow the loop. |
+- [ ] Does the inner loop access contiguous memory?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Compare array layout with the most frequently executed loop order.
+
+  **Try** — Sweep the contiguous dimension across independent columns. Preserve vertical dependencies.
+
+  **Verify** — Test full and partial columns. Check reductions for changed summation order.
+
+  </details>
+
+- [ ] Are array temporaries necessary?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Inspect compiler reports for copies of slices or whole arrays.
+
+  **Try** — Try a contiguous argument or one local scalar at the measured copy site.
+
+  **Verify** — Confirm the copy disappeared and compare outputs. Overlapping array assignments may require a temporary.
+
+  </details>
+
+- [ ] Can adjacent loops share a pass?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Look for back-to-back sweeps that read the same arrays.
+
+  **Try** — Fuse one pair of independent loops and measure memory traffic or elapsed time.
+
+  **Verify** — Check neighbor reads and vectorization. Fusion can expose partially updated fields or increase register pressure.
+
+  </details>
+
+- [ ] Is the compiler vectorizing independent work?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Read the optimization report for the hot loop and identify the stated blocker.
+
+  **Try** — Try a simpler loop bound or expose an existing independent calculation to the compiler.
+
+  **Verify** — Check the new report and elapsed time. Never assert independence across a real recurrence.
+
+  </details>
+
+- [ ] Is recomputing cheaper than storing a result?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Identify a large cached array read only once or twice per update.
+
+  **Try** — Compare caching and recomputation on production-sized arrays with identical inputs.
+
+  **Verify** — Measure peak memory and runtime. A small case that fits in cache can reverse the result.
+
+  </details>
 
 ## Parallel work and communication
 
-| Observed cost | First experiment | What could invalidate it? |
-|---|---|---|
-| Halo exchanges dominate | Trace the last write and next read on each side. Test one redundant exchange independently. | Verify corners, wet and dry boundaries, one-row ranks and both restart paths. Waiting may reflect load imbalance. |
-| Several ranks repeat boundary arithmetic | Compare local recomputation with computing on the owner and exchanging results. | A faster shared-memory test may lose on a network. Count bytes and messages. |
-| Uneven work or collective waits | Compare per-rank work and arrival times. Try placement or an evenly divisible rank count before repartitioning. | A change that helps average rank time can slow the last rank. |
+- [ ] Does each stencil need every exchanged halo?
 
-For coupled runs, check whether the ocean or atmosphere arrives late at the exchange. Speeding up the waiting component may leave the total time unchanged.
+  <details>
+  <summary>Experiment and checks</summary>
 
-Consider overlap only if useful independent work exists before the receive completes. Consider a different decomposition only after measuring the limits of the current layout.
+  **Look for** — Map neighbor reads to the halo width and direction requested.
 
-## I/O and startup
+  **Try** — Narrow one exchange to the sides and rows actually read.
 
-| Observed cost | First experiment | What could invalidate it? |
-|---|---|---|
-| Output or initialization dominates | Time startup, transfers, diagnostics and writes separately. Test buffering or layout with identical output. | Check file contents, cadence, memory and restart compatibility. |
+  **Verify** — Test corners, periodic boundaries, masked faces and ranks owning only one row.
+
+  </details>
+
+- [ ] Are unchanged fields exchanged repeatedly?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Trace the last write, previous exchange and next read on both sides of a boundary.
+
+  **Try** — Skip one exchange only if every receiver already holds valid data.
+
+  **Verify** — Compare halo values before the first read, including after restart and on a different decomposition.
+
+  </details>
+
+- [ ] Would sharing boundary results beat local recomputation?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count duplicated boundary solves, messages and bytes per step.
+
+  **Try** — Compare computing on the owner and exchanging results against repeating the computation locally.
+
+  **Verify** — Time the slowest rank. Verify matching data and repeat across nodes before extrapolating shared-memory gains.
+
+  </details>
+
+- [ ] Does every global reduction need to occur separately?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Identify the first consumer of each collective result and measure waiting time.
+
+  **Try** — Test combining independent reductions with matching operations and synchronization points.
+
+  **Verify** — Preserve convergence and safety checks. Check collective ordering and floating-point sensitivity across rank counts.
+
+  </details>
+
+- [ ] Is work balanced across ranks and components?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Compare minimum, mean and maximum compute time and arrival times at exchanges. Find which coupled component arrives late.
+
+  **Try** — Try placement or an evenly divisible rank count before changing the decomposition.
+
+  **Verify** — Compare wall time and core-hours. Faster averages can hide a slower final rank or a waiting coupler.
+
+  </details>
+
+- [ ] Can communication overlap useful work?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count interior cells that need no incoming data. Narrow strips can have none.
+
+  **Try** — If enough independent work exists, start one exchange, compute those cells and finish the exchange before boundary reads.
+
+  **Verify** — Check buffer lifetimes and MPI progress. Measure elapsed time including the final wait.
+
+  </details>
+
+## Output and initialization
+
+- [ ] Do startup or output dominate elapsed time?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Time initialization, transfers, diagnostic accumulation and writes separately.
+
+  **Try** — Compare a different buffering or file layout at fixed cadence and precision.
+
+  **Verify** — Verify contents, peak memory, checkpoint compatibility and restart continuity. Report startup and steady integration separately.
+
+  </details>
