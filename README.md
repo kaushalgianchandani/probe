@@ -57,7 +57,7 @@ After three consecutive rejected or inconclusive candidates, PROBE revisits the 
 
 ## Tracking progress
 
-PROBE groups experiments into a **campaign** when they share a target, starting implementation, benchmark and acceptance criteria. A campaign can span several routines and sessions.
+PROBE groups experiments into a **campaign** when they share a target, starting implementation, benchmark and acceptance criteria. A campaign can span several routines and sessions. The [milestone table](templates/performance-ledger.md#campaign-milestones) tracks net lines changed and compares each retained version with both its predecessor and the original baseline when the run budget allows.
 
 The final scorecard compares the retained changes directly with the starting implementation. It reports speedup, paired timings, code size, memory impact and numerical checks. Results remain preliminary without a matched comparison.
 

@@ -26,7 +26,7 @@ production_lines_removed: null
 
 # Change and affected operation
 
-Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. Leave the ID for maintainers. For a campaign, link the constituent experiments and report only the final comparison against the original baseline. Give the timing scope and any measured memory change.
+Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. Leave the ID for maintainers. For a campaign, link the constituent experiments and reserve the metadata above for the final comparison against the original baseline. Optionally include a [milestone table](performance-ledger.md#campaign-milestones) below with cleared values and shareable IDs. Omit private evidence links. Give the timing scope and any measured memory change.
 
 **Context** — Record the grid size, active physics, staggering, compiler, hardware and parallel layout. Use project routine names for wrappers. Name underlying MPI calls only when confirmed.
 

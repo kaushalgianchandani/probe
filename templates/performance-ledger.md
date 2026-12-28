@@ -17,6 +17,17 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 
 Keep one row per campaign. Link its scorecard and list the experiment IDs or use a shared prefix. Preserve existing IDs. Mark unmatched results preliminary and use unknown for unmeasured values.
 
+## Campaign milestones
+
+Start each campaign at iteration 0 with its original baseline. For each retained version, record one row per distinct control (predecessor and original baseline) under the same iteration. Mark missing comparisons pending with unknown times. Use the experiment’s position in the campaign, including intervening unsuccessful tests. Keep earlier rows if a change is later reversed. Link the evidence for each version.
+
+| Campaign | Iteration | Experiment / version | Change | Timing scope | Timed control ID | Control median | Version median | Unit | Net production lines vs original | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+
+Use matched measurements from the experiment. For iteration 0, repeat the baseline median in both columns. Keep different timing scopes separate. Record the actual timed control even if it was an intermediate version. Only normalize directly matched timings to the original baseline. Never chain ratios.
+
+Count net lines from the original source to the retained version using the [scorecard](#optimization-scorecard) rules. Mark missing or inseparable measurements unknown. Link later timing checks to the same iteration.
+
 ## Stopping assessment
 
 Update when reassessing or stopping optimization.
