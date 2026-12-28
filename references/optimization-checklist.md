@@ -258,6 +258,45 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
+- [ ] Can nested solvers converge together?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Count how often an inner solve reaches full accuracy only for the outer update to change its inputs.
+
+  **Try** — Test a provisional inner update per outer pass. Keep the original solve available if progress stalls. Measure total work, including extra outer passes and communication.
+
+  **Verify** — Run the full inner solve before accepting the result, then [recheck both residuals](numerical-checklist.md). Compare with the original solution and exercise the fallback.
+
+  </details>
+
+- [ ] Can some work wait until the solver converges?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Trace the first read of each derived field, including reads by other ranks, diagnostics and stopping tests.
+
+  **Try** — Move work used only by the final solution out of the loop. Complete it before the first consumer on every successful exit.
+
+  **Verify** — Compare final fields, boundary values and conservation budgets. Check early exits and restarts.
+
+  </details>
+
+- [ ] Can an analytical solution replace an iterative inversion?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Identify equations solved repeatedly over a known physical range. Check whether the constraints select a unique root.
+
+  **Try** — Derive an equivalent direct expression and choose a form that avoids cancellation. Retain the original solve where the expression is ill-conditioned.
+
+  **Verify** — Substitute the result into the original equation. Check the physical branch, limiting cases and accuracy against an independent reference near singular points.
+
+  </details>
+
 - [ ] Can equivalent arithmetic reduce expensive operations?
 
   <details>

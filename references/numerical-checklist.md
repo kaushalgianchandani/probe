@@ -5,6 +5,7 @@ Start from one observable and a specific failure hypothesis. Check the model log
 ## Choose the relevant check
 
 - [ ] **Timing and reuse.** Trace the read and write order across substeps. Does removing a calculation reuse a value after the state, grid or forcing changed?
+- [ ] **Coupled convergence.** After the final update, recompute each residual from the same state. Does every equation meet its original tolerance? Test a stalled iteration and confirm that the solver recovers or reports failure before a provisional state can advance the model.
 - [ ] **Valid inputs.** Inspect the first invalid operation. Check units, finite values, wet or active masks, minimum layer mass and denominators. Distinguish missing data from a physical zero.
 - [ ] **Boundaries and communication.** Compare an interior point with an edge, masked cell or rank boundary. Check halo freshness, vector orientation and flux signs. Expect symmetry or antisymmetry only when the equations, initial state and forcing support it.
 - [ ] **Precision.** Repeat a suspect sum or difference with an independent higher-precision or compensated calculation. Separate accumulation error from a missing source or flux.
