@@ -17,6 +17,8 @@ Use `$probe contribute` to check for related discussions and draft a reply or ne
 
 ## Maintainer notes
 
-Assign a stable ID and link its title here with the kernel, technique, infrastructure requirements and outcome. Use one file per independently testable change. For a combined benchmark, explicitly identify which effects were isolated.
+Assign a stable ID and link its title here with the kernel, technique, infrastructure requirements and outcome. Use one entry per independently testable change or completed campaign. For a combined benchmark, explicitly identify which effects were isolated.
 
 Include negative results when they explain a limitation. Distinguish an inconclusive measurement from a slowdown. Cite the evidence and record unknowns. Only add material cleared for distribution. Keep unpublished catalogues outside the shared repository and omit private links and identifiers.
+
+For campaign summaries, require a direct comparison of the original and final implementations with matched inputs, hardware and timing windows. Check numerical evidence and timing variability. Report the measured scope and link related experiments. Count the campaign once, even if a contributor repeats a measurement or adds another timing scope.

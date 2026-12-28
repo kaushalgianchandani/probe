@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use PROBE in your research, please cite this software."
+title: "PROBE: A skill for optimizing general circulation models"
+type: software
+authors:
+  - family-names: Gianchandani
+    given-names: Kaushal
+version: "0.1.0-rc.1"
+repository-code: "https://github.com/kaushalgianchandani/probe"
+license: MIT

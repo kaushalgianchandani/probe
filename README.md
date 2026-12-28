@@ -6,7 +6,28 @@ PROBE helps coding agents find what slows down a **general circulation model (GC
 
 ## Get started
 
-Install this folder as `probe` in your agent’s skills directory, or ask your agent to read [SKILL.md](SKILL.md). Open your model checkout and start with `$probe` in Codex. Other agents may use different syntax.
+Give your coding agent this prompt.
+
+```text
+Install PROBE from https://github.com/kaushalgianchandani/probe using its INSTALL.md.
+```
+
+[Installation guide for agents](INSTALL.md) · The private preview requires repository access.
+
+<details>
+<summary>Install manually in Codex</summary>
+
+For a fresh install, run
+
+```sh
+git clone https://github.com/kaushalgianchandani/probe.git ~/.agents/skills/probe
+```
+
+To update a clean checkout on `main`, run `git -C ~/.agents/skills/probe pull --ff-only`.
+
+</details>
+
+Open your model checkout and enter `$probe` in Codex or `/probe` in Claude Code. The first audit leaves your model unchanged. You can also ask an agent to read [SKILL.md](SKILL.md) directly.
 
 | Command | What it does |
 |---|---|
@@ -28,7 +49,7 @@ Append `verbose` to see the updated table after each decision, or `quiet` for fi
 2. **Rank** all credible candidates by expected time saved across the model, risk and effort. The default audit stops here.
 3. **Optimize** one operation while preserving the physics and numerical scheme.
 4. **Benchmark** correctness first, then compare paired timings on matched hardware.
-5. **Evaluate** the evidence, update priorities and test compatible winners together.
+5. **Evaluate** accuracy, time saved and code complexity. Test compatible winners together.
 
 Profiling includes a quick numerical check of the expensive operation. A bitwise match can reproduce an existing bug. For a focused investigation, try `$probe verify tracer conservation`. PROBE reports the expected result, measured error, tolerance and limits of the test.
 
@@ -36,9 +57,13 @@ After three consecutive rejected or inconclusive candidates, PROBE revisits the 
 
 ## Tracking progress
 
+PROBE groups experiments into a **campaign** when they share a target, starting implementation, benchmark and acceptance criteria. A campaign can span several routines and sessions.
+
+The final scorecard compares the retained changes directly with the starting implementation. It reports speedup, paired timings, code size, memory impact and numerical checks. Results remain preliminary without a matched comparison.
+
 **`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.
 
-Start at the top for the current decision and next test. The inventory lists pending work. The history separates performance and numerical findings by type and links to detailed evidence, including failed and inconclusive tests.
+Start at the top for the current decision, next test and campaign summaries. The inventory lists pending work. The history separates performance and numerical findings by type and links to detailed evidence, including failed and inconclusive tests.
 
 PROBE uses `<model-root>/PROBE_LOG.md` by default. You can specify another path. Only an authorized optimization or verification run creates or updates the log. See the [blank template](templates/performance-ledger.md).
 
@@ -48,7 +73,9 @@ Have a technique another GCM could use? Suggest a **checklist question** for an 
 
 **`$probe contribute`** checks the relevant checklist, catalogue and [GitHub Discussions](https://github.com/kaushalgianchandani/probe/discussions) for duplicates. It scans titles, reads likely matches and flags incomplete searches. If you have something new to add, it drafts a topic or reply for your review. Searching Discussions requires a GitHub connector or an authenticated GitHub CLI.
 
-Sharing is optional. PROBE may flag a result in your existing local log without interrupting your run. It never sends model data to GitHub, posts a draft or opens a pull request. If you decide to post, share only what you have permission to disclose to repository members. Maintainers select catalogue entries.
+You can share one technique or a completed campaign. The draft includes only results you have cleared for sharing.
+
+Sharing is optional. PROBE may flag a result in your existing local log without interrupting your run. It never sends model data to GitHub, posts a draft or opens a pull request. If you decide to post, share only what you have permission to disclose to repository members.
 
 ## Resources
 
@@ -58,4 +85,4 @@ Sharing is optional. PROBE may flag a result in your existing local log without 
 - [Catalogue](references/catalogue/index.md) · Compare tested changes or use the [entry template](templates/optimization-entry.md).
 - [Timing calculator](scripts/benchmark.py) · Put matched times after warmup in a CSV with the header `control,candidate`. Run `python3 scripts/benchmark.py times.csv --unit ms` for timings in milliseconds.
 
-[MIT license](LICENSE)
+[Citation](CITATION.cff) · [MIT license](LICENSE)

@@ -8,7 +8,14 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 - **Decision** — What the evidence supports and what remains uncertain
 - **Next test** — ID, command, stopping criterion and any blocker. Include a job or session ID for a running test.
 
-[Inventory](#inventory) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
+[Campaigns](#campaigns) · [Inventory](#inventory) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
+
+## Campaigns
+
+| ID | Target and original baseline | Benchmark and acceptance criteria | Experiment IDs | Final speedup | Net production lines | Status and evidence |
+|---|---|---|---|---|---|---|
+
+Keep one row per campaign. Link its scorecard and list the experiment IDs or use a shared prefix. Preserve existing IDs. Mark unmatched results preliminary and use unknown for unmeasured values.
 
 ## Stopping assessment
 
@@ -52,4 +59,14 @@ Use one heading per ID or link to an existing run note. Record shared settings o
 - Operation, test or change, reproduction command and evidence location
 - Expected result, tolerance, measured difference with units and checks still pending
 - For performance, warmup, paired timings, median reduction, MAD, wins and timing scope
+- Code impact where measurable, production lines added / removed / net, test and documentation changes separately, storage, dependencies, options and simplifications
 - Decision, limitations, next action and adoption revision if applicable
+
+## Optimization scorecard
+
+Use one compact row per measured scope. Link the original baseline and final experiment IDs. Give the verification status and any missing checks. Mark missing values unknown, including unmeasured memory changes.
+
+| Scope | Control → candidate (median, units) | Paired reduction ± MAD (percentage points) | Speedup | Production + / − / net | Extra memory | Numerical checks | Decision |
+|---|---|---|---|---|---|---|---|
+
+Use median paired reduction, 100 × (control − candidate) / control per pair. MAD measures spread. Speedup is median control time divided by median candidate time. Net lines equal additions minus removals in the final diff. Exclude formatting, tests and documentation. Never sum intermediate gains or line counts.

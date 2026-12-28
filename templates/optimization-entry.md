@@ -14,9 +14,19 @@ routines: []
 bottleneck: ""
 technique: ""
 outcome: ""
+scope: ""  # routine, component or whole model
+control_median: null
+candidate_median: null
+time_unit: ""
+paired_reduction_pct: null
+mad_percentage_points: null
+production_lines_added: null
+production_lines_removed: null
 ---
 
 # Change and affected operation
+
+Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. Leave the ID for maintainers. For a campaign, link the constituent experiments and report only the final comparison against the original baseline. Give the timing scope and any measured memory change.
 
 **Context** — Record the grid size, active physics, staggering, compiler, hardware and parallel layout. Use project routine names for wrappers. Name underlying MPI calls only when confirmed.
 
