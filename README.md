@@ -59,6 +59,8 @@ After three consecutive rejected or inconclusive candidates, PROBE revisits the 
 
 PROBE groups experiments into a **campaign** when they share a target, starting implementation, benchmark and acceptance criteria. A campaign can span several routines and sessions. The [milestone table](templates/performance-ledger.md#campaign-milestones) tracks net lines changed and compares each retained version with both its predecessor and the original baseline when the run budget allows.
 
+The local log also records the coding agent, AI model, reasoning effort, PROBE revision, other skills and human guidance. It includes token counts and elapsed time when available. Missing details stay unknown.
+
 The final scorecard compares the retained changes directly with the starting implementation. It reports speedup, paired timings, code size, memory impact and numerical checks. Results remain preliminary without a matched comparison.
 
 **`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.

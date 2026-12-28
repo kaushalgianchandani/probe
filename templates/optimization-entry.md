@@ -30,6 +30,8 @@ Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. L
 
 **Context** — Record the grid size, active physics, staggering, compiler, hardware and parallel layout. Use project routine names for wrappers. Name underlying MPI calls only when confirmed.
 
+**Campaign provenance (optional)** — Include only cleared [setup and usage details](performance-ledger.md#campaign-provenance). Omit session identifiers and private prompts.
+
 **Mechanism** — Explain the measured cost, the change and why it might help.
 
 **Transfer test** — Identify essential dependencies, counterexamples and the smallest comparison another developer can run.

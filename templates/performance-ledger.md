@@ -17,6 +17,15 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 
 Keep one row per campaign. Link its scorecard and list the experiment IDs or use a shared prefix. Preserve existing IDs. Mark unmatched results preliminary and use unknown for unmeasured values.
 
+## Campaign provenance
+
+Record one row per session or change of setup. Link the baseline for the scientific model revision and local edits. Use the exact AI model identifier and reasoning setting when available. For PROBE, prefer the installed commit and note local modifications, otherwise give the version.
+
+| Campaign / experiment range | Baseline ID | Agent and version | AI model | Reasoning effort | PROBE revision | Other skills used | Tokens | Elapsed time | Human interventions |
+|---|---|---|---|---|---|---|---|---|---|
+
+Identify user-reported settings. Give the interval and source for usage totals. Do not add overlapping counters or attribute whole-session totals to individual tests. Summarize changes in direction or technical guidance without copying prompts. Use unknown for missing data.
+
 ## Campaign milestones
 
 Start each campaign at iteration 0 with its original baseline. For each retained version, record one row per distinct control (predecessor and original baseline) under the same iteration. Mark missing comparisons pending with unknown times. Use the experiment’s position in the campaign, including intervening unsuccessful tests. Keep earlier rows if a change is later reversed. Link the evidence for each version.

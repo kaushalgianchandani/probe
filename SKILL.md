@@ -27,6 +27,8 @@ Audit and optimize the whole model by default. Accept a routine name or a calcul
 
 In optimize mode, group experiments by target, original baseline, benchmark and acceptance criteria. Reuse the [campaign](templates/performance-ledger.md#campaigns) across sessions and routines. Start a new one when the objective or comparison changes materially. Keep the original baseline fixed even when testing against an intermediate version.
 
+Record [campaign provenance](templates/performance-ledger.md#campaign-provenance) from the active session, user reports and local revisions. Respect skill exclusions. Record changes on resume and finalize usage at the end of each session. Mark unavailable details unknown. Never infer the model or reasoning effort from output, inspect private session logs or interrupt work for optional metadata.
+
 Before proposing a test, check the model’s history for the same operation and hypothesis, including earlier names and older log formats. Reuse comparable results. Revisit a completed test only when the user requests it or a relevant condition changed, such as the implementation, workload, compiler, hardware or hypothesis. Link the prior ID and explain why the outcome could differ.
 
 ## Report progress
