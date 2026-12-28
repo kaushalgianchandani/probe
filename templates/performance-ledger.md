@@ -41,11 +41,11 @@ Count net lines from the original source to the retained version using the [scor
 
 Update when reassessing or stopping optimization.
 
-- **Consecutive unsuccessful candidates** — Count and IDs
-- **Remaining opportunities** — What the profile and algorithm review suggest
-- **Estimated savings** — Scope and evidence, or unknown
-- **Recommendation** — Stop or continue, and why
-- **Reason to resume** — What new evidence would change the decision
+- **Objective and evidence** — Target, current result, variability and relevant test IDs
+- **Remaining cost** — Dominant operation and profile evidence. Is the profile still representative?
+- **Algorithm review** — What work is essential? What could be avoided or evaluated differently?
+- **Expected benefit** — Savings at the requested scope, uncertainty, verification cost, risks and remaining budget
+- **Decision** — Continue, pause or finish. Give the reason and the next decisive test or condition for resuming.
 
 ## Inventory
 
