@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use PROBE in your research, please cite this software."
+message: "If you use PROBE in your research, please cite this repository."
 title: "PROBE: A skill for optimizing general circulation models"
 type: software
 authors:
