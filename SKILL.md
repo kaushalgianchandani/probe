@@ -76,6 +76,8 @@ Before closing a campaign, compare the final retained implementation directly wi
 
 Show the [scorecard](templates/performance-ledger.md#optimization-scorecard) even in quiet mode. Separate routine, component and whole-model measurements. Update the campaign summary only when authorized to write the log.
 
+At campaign completion, if the exact AI model ID or reasoning effort is unknown, include one optional question in the final scorecard asking only for the missing settings. Deliver results without waiting. Record replies as user-reported in the applicable session’s provenance when authorized. Leave unanswered fields unknown and do not ask again.
+
 Keep shared references unchanged. Never prompt for contributions during normal use. If already updating an authorized local log, silently mark a result as a catalogue candidate only when it is reproducible, transferable, checked for correctness and distinct from existing entries.
 
 ## Contribution drafts
