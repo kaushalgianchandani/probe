@@ -35,7 +35,7 @@ Before proposing a test, check the model’s history for the same operation and 
 
 Unless the user selects `quiet`, send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. For verification, report the hypothesis, test and verdict instead of optimization stages. Use the [probe icon](assets/probe-icon.svg) in graphical headings. In text, use **PROBE [1/5] Profile**. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
 
-An audit ends with the ranked [inventory](templates/performance-ledger.md#inventory). In optimize mode, show it at the first test and finish with this session’s decisions and remaining work. Highlight the **Active** row and name each test by ID. With `verbose`, refresh the table after each decision and include paired measurements and reasons. With `quiet`, show only the final table and findings. Always flag blockers and required decisions.
+An audit ends with the ranked [inventory](templates/performance-ledger.md#inventory). In optimize mode, show it at the first test and finish with this session’s decisions and remaining work. Highlight the **Active** row and name each test by ID. With `verbose`, refresh the table after each decision or automated batch and include paired measurements and reasons for each test. With `quiet`, show only the final table and findings. Always flag blockers and required decisions.
 
 ## 1. Profile
 
@@ -55,7 +55,7 @@ An audit ends with the ranked [inventory](templates/performance-ledger.md#invent
 
 ## 3. Optimize
 
-9. Mark one candidate **Active** before starting. Test it against the unchanged baseline. Make one reversible experimental change. Preserve equations, precision, timestep, outputs, safeguards and user edits. Test approximations only when authorized, with a derived error bound and a fallback outside the verified range.
+9. In optimize mode, queue all credible independent tests that fit the authorized budget in one batch. Reserve time for confirmation. Run timed tests sequentially, marking one **Active** at a time. Isolate each reversible change against the same unchanged baseline. Continue automatically after each decision. If evidence changes, rerank the queue and record why any test was deferred. Preserve equations, precision, timestep, outputs, safeguards and user edits. Test approximations only when authorized, with a derived error bound and a fallback outside the verified range.
 
 ## 4. Benchmark
 

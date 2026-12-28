@@ -52,7 +52,7 @@ Update when reassessing or stopping optimization.
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Status |
 |---|---|---|---|---|---|---|
 
-Use Performance or Numerical for Kind. Use Pending, **Active**, Paused or Deferred for Status. Keep one active test. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+Use Performance or Numerical for Kind. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Experiment history
 

@@ -32,7 +32,7 @@ Open your model checkout and enter `$probe` in Codex or `/probe` in Claude Code.
 | Command | What it does |
 |---|---|
 | `$probe` | Show the ranked inventory and the first test. Read-only. |
-| `$probe optimize` | Work through the inventory one change at a time within your compute budget. |
+| `$probe optimize` | Batch independent tests within budget, time each separately and retest compatible winners together. |
 | `$probe verify` | Test a numerical property or investigate a suspected error without changing model code. |
 | `$probe history` | List past performance and numerical findings. Read-only. |
 | `$probe review` | Assess whether existing benchmarks support their conclusions. |
@@ -41,13 +41,13 @@ Open your model checkout and enter `$probe` in Codex or `/probe` in Claude Code.
 
 PROBE looks at the whole model by default. To narrow an audit, optimization or history search, append a target to the command. For example, use `advect_tracer` to focus on one routine or `tracer advection` to follow the calculation across routines.
 
-Append `verbose` to see the updated table after each decision, or `quiet` for final results only.
+Append `verbose` to see the updated table after each decision or automated batch, or `quiet` for final results only.
 
 ## How it works
 
 1. **Profile** a representative run and locate the most expensive operations.
 2. **Rank** all credible candidates by expected time saved across the model, risk and effort. The default audit stops here.
-3. **Optimize** one operation while preserving the physics and numerical scheme.
+3. **Optimize** each candidate separately while preserving the physics and numerical scheme.
 4. **Benchmark** correctness first, then compare paired timings on matched hardware.
 5. **Evaluate** accuracy, time saved and code complexity. Test compatible winners together.
 
