@@ -15,7 +15,7 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 | ID | Target and original baseline | Benchmark and acceptance criteria | Experiment IDs | Final speedup | Net production lines | Status and evidence |
 |---|---|---|---|---|---|---|
 
-Keep one row per campaign. Link its scorecard and list the experiment IDs or use a shared prefix. Preserve existing IDs. Mark unmatched results preliminary and use unknown for unmeasured values.
+Keep one row per campaign. At close, summarize the candidates investigated and their disposition (retained, reverted, rejected, inconclusive or deferred) using history and inventory IDs. Distinguish retests from new candidates. Link the campaign scorecard and list the experiment IDs or use a shared prefix. Preserve existing IDs. Mark unmatched results preliminary and use unknown for unmeasured values.
 
 ## Campaign provenance
 
@@ -80,13 +80,14 @@ Use one heading per ID or link to an existing run note. Record shared settings o
 - Expected result, tolerance, measured difference with units and checks still pending
 - For performance, warmup, paired timings, median reduction, MAD, wins and timing scope
 - Code impact where measurable, production lines added / removed / net, test and documentation changes separately, storage, dependencies, options and simplifications
-- Decision, limitations, next action and adoption revision if applicable
+- Decision, limitations, next action and adoption revision if applicable. State which compiler, layout and workload comparisons support portability and where results differ.
+- Optional cost evidence. Sum allocated cores × elapsed hours per job once, identifying included builds, retries and idle time. For positive savings, estimate break-even runs as measured optimization cost divided by median savings per comparable run in the same units. State assumptions and exclusions. Leave unknown when cost or savings are uncertain.
 
 ## Optimization scorecard
 
 Use one compact row per measured scope. Link the original baseline and final experiment IDs. Give the verification status and any missing checks. Mark missing values unknown, including unmeasured memory changes.
 
-| Scope | Control → candidate (median, units) | Paired reduction ± MAD (percentage points) | Speedup | Production + / − / net | Extra memory | Numerical checks | Decision |
-|---|---|---|---|---|---|---|---|
+| Scope | Control → candidate (median, units) | Paired reduction ± MAD (percentage points) | Median time saved | Speedup | Production + / − / net | Extra memory | Numerical checks | Decision |
+|---|---|---|---|---|---|---|---|---|
 
-Use median paired reduction, 100 × (control − candidate) / control per pair. MAD measures spread. Speedup is median control time divided by median candidate time. Net lines equal additions minus removals in the final diff. Exclude formatting, tests and documentation. Never sum intermediate gains or line counts.
+Use median paired reduction, 100 × (control − candidate) / control per pair. Report the median of paired control minus candidate times in the stated unit. Negative savings indicate a slowdown. MAD is the median absolute deviation of the paired percentages. Speedup is median control time divided by median candidate time. Net lines equal additions minus removals in the final diff. Exclude formatting, tests and documentation. Never sum intermediate gains or line counts.

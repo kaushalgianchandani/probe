@@ -34,6 +34,8 @@ def main():
     mad = median(abs(g - reduction) for g in gains)
     print(f"Candidate faster in {sum(g > 0 for g in gains)}/{len(gains)} pairs")
     print(f"Median times (control → candidate) {median(control):.6g} → {median(candidate):.6g} {args.unit}")
+    saved = median(a - b for a, b in zip(control, candidate))
+    print(f"Median paired time saved {saved:.6g} {args.unit}")
     print(f"Median paired time reduction {reduction:.2f}%")
     print(f"MAD {mad:.2f} percentage points")
     if len(gains) < 5:

@@ -60,7 +60,7 @@ An audit ends with the ranked [inventory](templates/performance-ledger.md#invent
 ## 4. Benchmark
 
 10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant mass, tracer, energy and momentum budgets including external fluxes. Verify masks, halo cells and restart continuity where affected. If a check fails, stop testing that change, record the failure and verify the baseline before continuing.
-11. Match work and hardware, exclude warmup consistently and alternate execution order. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD) and wins. Distinguish kernel and full-run results.
+11. Match work and hardware, exclude warmup consistently and alternate execution order. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD), wins and median paired time saved in the same unit when available. Distinguish kernel and full-run results.
 
 ## 5. Evaluate
 
@@ -72,7 +72,7 @@ An audit ends with the ranked [inventory](templates/performance-ledger.md#invent
 
 When authorized to update the log, record the [baseline and each retained milestone](templates/performance-ledger.md#campaign-milestones) as you go. Save matched runtimes, the actual timed control and cumulative net production lines against the original source. For each retained version, compare against both its immediate predecessor and the original baseline under matched conditions. Reuse valid measurements. If the controls coincide, compare once. Run missing comparisons only within authorization and budget. Mark any missing comparison pending.
 
-Before closing a campaign, compare the final retained implementation directly with the original baseline under matched conditions. Reuse valid evidence or run the comparison within authorization and budget. If unavailable, mark the result preliminary and record the missing check. Never infer cumulative speedup from intermediate gains.
+Before closing a campaign, compare the final retained implementation directly with the original baseline under matched conditions. Reuse valid evidence or run the comparison within authorization and budget. If unavailable, mark the result preliminary and record the missing check. Never infer cumulative speedup from intermediate gains. At close, summarize candidate decisions from history and inventory, scientific checks and portability limits. Include allocated benchmark core-hours and break-even only when supported by comparable cost data. Reuse the ledger and leave optional details unknown without interrupting the run.
 
 Show the [scorecard](templates/performance-ledger.md#optimization-scorecard) even in quiet mode. Separate routine, component and whole-model measurements. Update the campaign summary only when authorized to write the log.
 

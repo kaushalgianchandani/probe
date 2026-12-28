@@ -18,10 +18,12 @@ scope: ""  # routine, component or whole model
 control_median: null
 candidate_median: null
 time_unit: ""
+median_saved: null  # paired control minus candidate, same time unit
 paired_reduction_pct: null
 mad_percentage_points: null
 production_lines_added: null
 production_lines_removed: null
+production_lines_net: null
 ---
 
 # Change and affected operation
@@ -30,7 +32,7 @@ Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. L
 
 **Context** — Record the grid size, active physics, staggering, compiler, hardware and parallel layout. Use project routine names for wrappers. Name underlying MPI calls only when confirmed.
 
-**Campaign provenance (optional)** — Include only cleared [setup and usage details](performance-ledger.md#campaign-provenance). Omit session identifiers and private prompts.
+**Campaign provenance (optional)** — Include only cleared [setup and usage details](performance-ledger.md#campaign-provenance). Omit session identifiers and private prompts. For campaigns, summarize candidate decisions and include benchmark core-hours and break-even assumptions only if known and cleared.
 
 **Mechanism** — Explain the measured cost, the change and why it might help.
 
@@ -40,4 +42,4 @@ Use the [scorecard](performance-ledger.md#optimization-scorecard) definitions. L
 
 **Correctness** — State the checks, tolerances, results and limitations.
 
-**Decision** — Use adopted, rejected, inconclusive or pending. Distinguish the project decision from how widely the result applies. Include a reproducible reference.
+**Decision** — Use adopted, rejected, inconclusive or pending. Distinguish the project decision from how widely the result applies. Include any portability regressions and a reproducible reference.

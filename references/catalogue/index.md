@@ -2,7 +2,7 @@
 
 Use this index to find tested changes that address the same measured cost. The [checklist](../optimization-checklist.md) suggests experiments. The catalogue records how particular experiments turned out.
 
-No entries have been cleared for sharing yet.
+No entries have been published yet.
 
 ## Find a match
 
