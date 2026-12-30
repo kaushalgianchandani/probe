@@ -60,7 +60,7 @@ An audit ends with the ranked [inventory](templates/performance-ledger.md#invent
 ## 4. Benchmark
 
 10. Check correctness first. Require bitwise matches for deterministic unchanged arithmetic. Otherwise define tolerances before testing. Check relevant mass, tracer, energy and momentum budgets including external fluxes. Verify masks, halo cells and restart continuity where affected. If a check fails, stop testing that change, record the failure and verify the baseline before continuing.
-11. Match work and hardware, exclude warmup consistently and alternate execution order. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD), wins and median paired time saved in the same unit when available. Distinguish kernel and full-run results.
+11. Match work and hardware, exclude warmup consistently and alternate execution order. When work varies, record counts such as iterations, fallback calls or active cells alongside elapsed time. Distinguish fewer operations from faster operations. Aim for five or more paired measurements within budget. Use [benchmark.py](scripts/benchmark.py) if Python is available. Report median paired time reduction, median absolute deviation (MAD), wins and median paired time saved in the same unit when available. Distinguish kernel and full-run results.
 
 ## 5. Evaluate
 

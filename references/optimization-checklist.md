@@ -150,6 +150,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
+- [ ] Is a general reduction expensive for a few fixed inputs?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A minimum or maximum over the same small number of values at every grid point.
+
+  **Try** — Compare the reduction with an elementwise expression such as `max(a, b, c)` when the number of inputs is fixed by the calculation. Inspect the generated code for temporary arrays and time both forms.
+
+  **Verify** — Check ties, signed zero, invalid inputs and values on either side of any threshold that uses the result. Preserve mask and missing-value rules.
+
+  </details>
+
 - [ ] Are array temporaries necessary?
 
   <details>
@@ -173,6 +186,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
   **Try** — Fuse one pair of independent loops and measure memory traffic or elapsed time.
 
   **Verify** — Check neighbor reads and vectorization. Fusion can expose partially updated fields or increase register pressure.
+
+  </details>
+
+- [ ] Can validation share the pass that uses the data?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A scan for invalid values immediately followed by another pass over the same array.
+
+  **Try** — Check each value just before its first use. Keep the separate scan if the entire input must pass before any state changes.
+
+  **Verify** — Put invalid values at the start, middle and end. Check that the same errors or fallbacks occur, no partial updates escape and all ranks still reach required collectives. Time the valid case.
 
   </details>
 
@@ -413,6 +439,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
   **Try** — Test one algebraically equivalent expression at the same precision.
 
   **Verify** — Check cancellation, extreme inputs and conservation. Define tolerances before changing arithmetic order.
+
+  </details>
+
+- [ ] Can a cumulative quantity simplify repeated integration over intervals?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Adjacent cells or bins that repeatedly integrate the same geometric factor over shared boundaries.
+
+  **Try** — Evaluate a cumulative quantity such as enclosed volume once at each boundary. Subtract neighboring values to obtain interval volumes. Include the cost of rebuilding them when boundaries move.
+
+  **Verify** — Compare individual interval contributions and the total with a direct calculation. Test thin intervals, partial overlaps and coincident boundaries. Subtracting nearly equal values can distort local fractions even when the total is conserved.
 
   </details>
 
