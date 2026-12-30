@@ -97,4 +97,8 @@ We plan to use future releases to answer three questions.
 - [Catalogue](references/catalogue/index.md) · Compare tested changes or use the [entry template](templates/optimization-entry.md).
 - [Timing calculator](scripts/benchmark.py) · Put matched times after warmup in a CSV with the header `control,candidate`. Run `python3 scripts/benchmark.py times.csv --unit ms` for timings in milliseconds.
 
+## Acknowledgements
+
+PROBE draws inspiration from [Ponytail](https://github.com/DietrichGebert/ponytail) and its emphasis on simplicity. It brings that philosophy to scientific computing through profiling, scientific verification and reproducible benchmarking of general circulation models.
+
 [Citation](CITATION.cff) · [MIT license](LICENSE)
