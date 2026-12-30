@@ -4,7 +4,7 @@
 
 PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science. You can optimize the whole model, a calculation that spans several routines, or a single **subroutine, function, method or computational kernel**.
 
-**[v0.1.0](https://github.com/kaushalgianchandani/probe/releases/tag/v0.1.0) · [Roadmap](#roadmap)**
+**[v0.2.0](https://github.com/kaushalgianchandani/probe/releases/tag/v0.2.0) · [Roadmap](#roadmap)**
 
 ## Get started
 
@@ -14,7 +14,7 @@ Give your coding agent this prompt.
 Install PROBE from https://github.com/kaushalgianchandani/probe using its INSTALL.md.
 ```
 
-For a reproducible installation, add `Use release v0.1.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, add `Use release v0.2.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 <details>
 <summary>Install manually in Codex</summary>
