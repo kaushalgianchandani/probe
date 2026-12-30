@@ -4,7 +4,7 @@
 
 PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science. You can optimize the whole model, a calculation that spans several routines, or a single **subroutine, function, method or computational kernel**.
 
-**[v0.1.0](https://github.com/kaushalgianchandani/probe/releases/tag/v0.1.0) · Under active development.** Commands, log formats and evaluation criteria may change before 1.0. Pin a release when comparing campaigns. See the [roadmap](#roadmap).
+**[v0.1.0](https://github.com/kaushalgianchandani/probe/releases/tag/v0.1.0) · [Roadmap](#roadmap)**
 
 ## Get started
 
