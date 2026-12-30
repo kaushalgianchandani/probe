@@ -4,6 +4,8 @@
 
 PROBE helps coding agents find what slows down a **general circulation model (GCM)** and test whether a faster calculation preserves the science. You can optimize the whole model, a calculation that spans several routines, or a single **subroutine, function, method or computational kernel**.
 
+**[v0.1.0](https://github.com/kaushalgianchandani/probe/releases/tag/v0.1.0) · Under active development.** Commands, log formats and evaluation criteria may change before 1.0. Pin a release when comparing campaigns. See the [roadmap](#roadmap).
+
 ## Get started
 
 Give your coding agent this prompt.
@@ -12,7 +14,7 @@ Give your coding agent this prompt.
 Install PROBE from https://github.com/kaushalgianchandani/probe using its INSTALL.md.
 ```
 
-[Installation guide for agents](INSTALL.md) · The private preview requires repository access.
+For a reproducible installation, add `Use release v0.1.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 <details>
 <summary>Install manually in Codex</summary>
@@ -78,6 +80,14 @@ Have a technique another GCM could use? Suggest a **checklist question** for an 
 You can share one technique or a completed campaign. The draft includes only results you have cleared for sharing.
 
 Sharing is optional. PROBE may flag a result in your existing local log without interrupting your run. It never sends model data to GitHub, posts a draft or opens a pull request. If you decide to post, share only what you have permission to disclose to repository members.
+
+## Roadmap
+
+We plan to use future releases to answer three questions.
+
+- **Where does PROBE help?** Add reproducible GCM case studies across more workloads, compilers and MPI layouts, including unsuccessful optimizations.
+- **Which techniques transfer?** Expand the catalogue with the conditions, verification checks and trade-offs for each technique.
+- **What does the skill add?** Compare agents working with and without PROBE on the same tasks and budgets. Report scientific correctness, runtime savings and the cost of finding them.
 
 ## Resources
 
