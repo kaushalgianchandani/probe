@@ -14,6 +14,34 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
 ## Computational
 
+### Timing and portability
+
+- [ ] Could timing noise explain the apparent gain?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Small gains that change sign with run order or processor placement.
+
+  **Try** — Run the same executable under both labels using the same pairing, placement and timing window as the comparison.
+
+  **Verify** — Check that both labels completed the same work. If the unchanged executable shows a similar apparent gain, treat the result as inconclusive. Repeat under steadier conditions before claiming a speedup.
+
+  </details>
+
+- [ ] Does the bottleneck persist with the production compiler?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A short calculation that spends most of its time in compiler-generated calls, copies or runtime checks.
+
+  **Try** — Inspect the generated code. Where available, repeat the paired test with the production compiler and its usual precision and safety settings.
+
+  **Verify** — Compare each build with its own control. Report gains by toolchain and leave untested configurations open. Preserve numerical safeguards.
+
+  </details>
+
 ### Redundant computation
 
 - [ ] Do identical inputs reach the same routine twice?
@@ -52,6 +80,32 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
   **Try** — Move one invariant expression just outside the innermost loop where its inputs stay fixed.
 
   **Verify** — Test changing pressure, layer heights and masks. A moving grid can invalidate geometry cached across timesteps.
+
+  </details>
+
+- [ ] Are array values overwritten before anything reads them?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Whole arrays cleared or copied at every level, tracer or substep, then filled again.
+
+  **Try** — Trace the first read of each region, including halos. Remove an unused write or initialize once before the loop if every later read still sees the intended value.
+
+  **Verify** — Check traversal order, boundaries, masked regions and restarts. A cell that becomes inactive can retain a stale value. Include any required resets in the timing.
+
+  </details>
+
+- [ ] Do successive lookups follow an ordered coordinate?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A fresh search of the same table for each sample along a column or trajectory.
+
+  **Try** — Start from the previous interval and advance with the samples. Reset when the table or sequence changes. Keep a general search for unordered access.
+
+  **Verify** — Compare interval indices and interpolated values at exact boundaries, repeated samples, large jumps and reversals. Include the cost of resets and fallback searches.
 
   </details>
 
@@ -232,6 +286,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
 ## Mathematical
 
+- [ ] Can several linear solves share a factorization?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — Repeated solves with the same coefficient matrix and different right-hand sides.
+
+  **Try** — Use the existing solver's multiple-right-hand-side interface where available. Confirm that coefficients, active ranges and boundary rows match before grouping solves.
+
+  **Verify** — Check each residual against the original system. Exercise changing coefficients, unequal column depths and solver failure handling. Time packing and copying as well as the solve.
+
+  </details>
+
 - [ ] Can a better initial estimate reduce iterations?
 
   <details>
@@ -339,6 +406,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 ## Numerical
 
 For a suspected correctness issue, use the relevant [numerical check](numerical-checklist.md) before timing a change.
+
+- [ ] Does an inactive update change a conserved quantity?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A conversion to intensive units and back even when all sources for that quantity vanish.
+
+  **Try** — Check an exact zero-source case. If the update should be an identity, test skipping only the redundant conversion. Preserve required diagnostics and global sums.
+
+  **Verify** — Compare local and global inventories. Test small nonzero sources, mixed boundaries and compensating fluxes. A zero global change can hide local transport.
+
+  </details>
 
 - [ ] Does round-off accumulate in a repeated sum?
 
