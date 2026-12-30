@@ -61,18 +61,20 @@ PROBE traces runtime from model components down to individual operations. It ran
 
 ![The highlighted path leads from the climate model through ocean and horizontal dynamics to geometry reconstruction.](assets/profiling-tree.svg)
 
-*Illustrative profiling tree inspired by ROCKE-3D.*
+*Illustrative profiling tree inspired by [ROCKE-3D](https://simplex.giss.nasa.gov/gcm/ROCKE-3D/).*
 
 In optimize mode, PROBE tests each change separately, checks scientific consistency and compares paired timings against an unchanged control. It then tests compatible improvements together.
 
-<details>
-<summary><strong>How does PROBE decide where to look next?</strong></summary>
+### How does PROBE decide where to look next?
 
-Three ideas guide the [optimization workflow](SKILL.md#1-profile).
+Three established concepts guide the [optimization workflow](SKILL.md#1-profile).
 
 - [Amdahl’s law](https://en.wikipedia.org/wiki/Amdahl%27s_law) helps estimate the overall benefit of speeding up one calculation.
 - [Critical path analysis](https://en.wikipedia.org/wiki/Critical_path_method) identifies which tasks determine when the model can advance.
 - [Best-first search](https://en.wikipedia.org/wiki/Best-first_search) guides which branch to explore next as measurements come in.
+
+<details>
+<summary>Worked example — How the bottleneck shifts between ocean and atmosphere</summary>
 
 Suppose the ocean and atmosphere run in parallel for 60 and 40 seconds before exchanging data. Cutting ocean time by 25 seconds saves **20 seconds** overall. The ocean now waits five seconds for the atmosphere, so PROBE would investigate the atmosphere next.
 
