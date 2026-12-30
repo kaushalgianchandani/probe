@@ -8,7 +8,29 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 - **Decision** — What the evidence supports and what remains uncertain
 - **Next test** — ID, command, stopping criterion and any blocker. Include a job or session ID for a running test.
 
-[Campaigns](#campaigns) · [Inventory](#inventory) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
+[Profiling tree](#profiling-tree) · [Inventory](#inventory) · [Campaigns](#campaigns) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
+
+## Profiling tree
+
+Use a nested list so long routine names wrap. Start with **Climate model** and include only components in scope. For a standalone or focused run, label the scope at the root. Give the baseline, timing interval and units once. Mark overlapping costs, unknowns and limits on savings. Link each target to its next measurement or inventory ID.
+
+Replace this illustration with the actual branches. Keep the reason for each closure and the condition for resuming deferred work.
+
+- Climate model
+  - Atmosphere — Open
+  - Ocean
+    - Horizontal dynamics
+      - Geometry reconstruction — **Active** · compare reconstruction calls
+      - Pressure gradients — Open
+      - Momentum advection — Closed · user excluded this calculation
+    - Tracer transport — Deferred · until restart checks pass
+
+## Inventory
+
+| Rank | ID | Kind | Target | Proposed test | Expected impact | Status |
+|---|---|---|---|---|---|---|
+
+Use Performance or Numerical for Kind. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Campaigns
 
@@ -46,13 +68,6 @@ Update when reassessing or stopping optimization.
 - **Algorithm review** — What work is essential? What could be avoided or evaluated differently?
 - **Expected benefit** — Savings at the requested scope, uncertainty, verification cost, risks and remaining budget
 - **Decision** — Continue, pause or finish. Give the reason and the next decisive test or condition for resuming.
-
-## Inventory
-
-| Rank | ID | Kind | Target | Proposed test | Expected impact | Status |
-|---|---|---|---|---|---|---|
-
-Use Performance or Numerical for Kind. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Experiment history
 

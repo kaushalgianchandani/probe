@@ -12,7 +12,7 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 - `$probe verify` investigates one routine, symptom or physical property using the [numerical checklist](references/numerical-checklist.md). Skip performance ranking and timing. If no target is clear, ask for one. Use existing evidence and authorized scratch tests. Leave model code and configurations untouched.
 - `$probe history` lists [past experiments](templates/performance-ledger.md#experiment-history) for the requested scope, newest first. Show ID, date, target, kind, test or change, measured result and scope, decision and reason. Include failed and inconclusive attempts. If records are missing or partial, say so. Read only the selected log and linked local evidence, then stop. Never edit files, profile or run tests in this mode.
 - `$probe review` evaluates existing evidence without edits or new experiments.
-- `$probe resume` reads the saved inventory. Verify the baseline, inputs, scope and remaining budget. Check any interrupted test before restarting it. Respect pauses and resume in the original mode only when authorized. Reprofile if the baseline changed and keep old results labeled. Default to audit when scope is unclear.
+- `$probe resume` reads the saved profiling tree when present and the inventory. Verify the baseline, inputs, scope and remaining budget. Check any interrupted test before restarting it. Respect pauses and resume in the original mode only when authorized. Reprofile if the baseline changed and keep old results labeled. Default to audit when scope is unclear.
 - `$probe contribute` follows [Contribution drafts](#contribution-drafts) only. Skip the optimization workflow.
 
 ## Model log
@@ -31,6 +31,14 @@ Record [campaign provenance](templates/performance-ledger.md#campaign-provenance
 
 Before proposing a test, check the model’s history for the same operation and hypothesis, including earlier names and older log formats. Reuse comparable results. Revisit a completed test only when the user requests it or a relevant condition changed, such as the implementation, workload, compiler, hardware or hypothesis. Link the prior ID and explain why the outcome could differ.
 
+## Branch decisions
+
+Follow the user’s priorities. Focus on a selected branch and its descendants until the user broadens scope or the requested work ends. Mark the current target **Active** and eligible alternatives **Open**. Rejecting one experiment leaves its branch open to other ideas.
+
+**Deferred** pauses a branch until its recorded condition is verified or the user reopens it. **Closed** means the work is complete or the user ruled it out. Only the user can reopen an excluded branch. Revisit completed work under the retest rules above.
+
+Apply restrictions to descendants and affected tests, including combinations, before ranking, batching and resuming. Skip blocked work and continue eligible branches in scope. Preserve separate child restrictions when a parent reopens. Record decisions in the tree when authorized. Report them in chat otherwise.
+
 ## Report progress
 
 Unless the user selects `quiet`, send a short update as each applicable stage starts and report the result before moving on. Combine adjacent updates. For verification, report the hypothesis, test and verdict instead of optimization stages. Use the [probe icon](assets/probe-icon.svg) in graphical headings. In text, use **PROBE [1/5] Profile**. Use actual measurements only. Skip unused stages. If live messages are unavailable, give the sequence in the final reply.
@@ -41,21 +49,23 @@ An audit ends with the ranked [inventory](templates/performance-ledger.md#invent
 
 1. Read the model log if present. Identify revision, build, hardware, ranks, threads and decomposition. Record grid, levels, initial state, forcing, active physics, timestep, subcycling, coupling and output cadence.
 2. Establish wall seconds per simulated day or the project’s usual unit over a matched physical interval. Separate initialization, compute, communication and output where possible.
-3. Rank routines by elapsed cost on the critical path. Check the slowest rank and avoid adding nested timers.
-4. Measure operations inside the largest contributor. For repeated calls, compare the first, intermediate and final stages. Trace which outputs are read before the next update replaces them. If matching data are missing, propose the smallest measurement. Label estimates and historical evidence.
+3. Start with a broad timing breakdown in scope. For overlapping work, trace the **critical path**, the longest chain of dependent work that determines completion time. Check which rank arrives late and why others wait. If totals hide the dependencies, mark the path unknown and identify the smallest trace needed.
+4. Use **best-first search** to choose what to measure next. Compare open branches across the [profiling tree](templates/performance-ledger.md#profiling-tree) by plausible wall seconds saved and cost to investigate. Expand the most promising branch, then compare again across levels. Stop drilling down when a test is clear or further detail is unlikely to change priorities. Count shared work once and never add child timers to their parent. When logging multilevel profiles, put the tree and inventory immediately after the current decision.
+
+For repeated calls, compare the first, intermediate and final stages. Trace which outputs are read before the next update replaces them. Label estimates and historical evidence.
 
 **Quick numerical check.** In the hotspot already under review, check time levels, denominators, boundaries, halo freshness and loss of precision. Ask whether repeated work restores a required invariant. A bitwise match can reproduce a baseline error. With no warning signs, move on. For a specific anomaly, read only the relevant [numerical checks](references/numerical-checklist.md). Flag the observation and smallest test. An audit stays read-only. During optimization, defer the affected candidate until the baseline is understood. Continue independent work.
 
 ## 2. Rank
 
-5. Trace the expensive operation, its callers and data dependencies. Before accelerating it, check whether the physics or numerical scheme requires every call. Look for model-specific opportunities in the equations, physical assumptions, algorithms and parallel layout. Then consult the [checklist](references/optimization-checklist.md) for additional ideas. Consult the [catalogue index](references/catalogue/index.md) and any local index explicitly supplied for this task. Open only entries matching the kernel or infrastructure. Verify dependencies in the current source. Neither reference limits discovery or predicts a speedup.
-6. Consider computational savings, mathematical simplifications and numerical accuracy where relevant. Estimate overall saving as time share × fractional reduction, holding other costs fixed. Mark unknowns.
+5. Trace the expensive operation, its callers and data dependencies. Before accelerating it, check whether the physics or numerical scheme requires every call. Look for model-specific opportunities in the equations, physical assumptions, algorithms and parallel layout. Consult only the [checklist](references/optimization-checklist.md) sections relevant to the selected operation. Consult the [catalogue index](references/catalogue/index.md) and any local index explicitly supplied for this task. Open only entries matching the kernel or infrastructure. Verify dependencies in the current source. Neither reference limits discovery or predicts a speedup.
+6. Apply **Amdahl’s law** to nonoverlapping work. If a part takes t seconds and speeds up by a factor s while other costs stay fixed, it saves t × (1 − 1/s) seconds. Without evidence for s, use t only as an upper bound. For overlapping work, recompute the longest path after the proposed change. If the effect on completion time is unknown, say so.
 7. List every credible untried candidate and justified retest. Rank by likely savings in scope, risk and effort. Keep a stable ID when priorities change. Use the inventory columns from the template. Mark estimates as such and unknown impact as unknown. If evidence is missing, list the measurement needed instead of inventing candidates.
 8. For the top candidate, give the routine, hypothesis, smallest test and failure criterion. Stop here for an audit.
 
 ## 3. Optimize
 
-9. In optimize mode, queue all credible independent tests that fit the authorized budget in one batch. Reserve time for confirmation. Run timed tests sequentially, marking one **Active** at a time. Isolate each reversible change against the same unchanged baseline. Continue automatically after each decision. If evidence changes, rerank the queue and record why any test was deferred. Preserve equations, precision, timestep, outputs, safeguards and user edits. Test approximations only when authorized, with a derived error bound and a fallback outside the verified range.
+9. In optimize mode, queue all eligible, credible independent tests that fit the authorized budget in one batch. Reserve time for confirmation. Run timed tests sequentially, marking one **Active** at a time. Isolate each reversible change against the same unchanged baseline. Continue automatically after each decision. If evidence changes, rerank the queue and record why any test was deferred. Preserve equations, precision, timestep, outputs, safeguards and user edits. Test approximations only when authorized, with a derived error bound and a fallback outside the verified range.
 
 ## 4. Benchmark
 

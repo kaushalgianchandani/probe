@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="564" viewBox="0 0 1000 564" role="img" aria-labelledby="title desc">
+  <title id="title">A climate model profiling tree inspired by ROCKE-3D</title>
+  <desc id="desc">Four components branch into physical processes. The highlighted path runs from the climate model through ocean and horizontal dynamics to geometry reconstruction. Blue circles show profiled work. Open circles show branches awaiting investigation.</desc>
+  <style>
+    @media (prefers-color-scheme: light) {
+      [fill="#002b36"] { fill: #fdf6e3; }
+      [stroke="#335761"] { stroke: #d3cbb7; }
+      [fill="#c2cfd2"], [fill="#fdf6e3"] { fill: #465b64; }
+      [stroke="#829ca3"], [stroke="#a7babf"] { stroke: #738189; }
+      [fill="#65baf2"], [fill="#89cdfb"] { fill: #075f9d; }
+      [stroke="#65baf2"] { stroke: #075f9d; }
+      [fill="#ffca63"] { fill: #995300; }
+      [stroke="#ffca63"] { stroke: #995300; }
+    }
+  </style>
+  <rect width="1000" height="564" rx="18" fill="#002b36"/>
+  <path d="M28 55H972M28 510H972" stroke="#335761"/>
+  <g font-family="DejaVu Sans, sans-serif" fill="#c2cfd2">
+    <g font-size="14" font-weight="bold" letter-spacing="1.5">
+      <text x="28" y="35">MODEL</text>
+      <text x="224" y="35">COMPONENT</text>
+      <text x="434" y="35">PROCESS</text>
+      <text x="718" y="35">OPERATION</text>
+    </g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <g stroke="#65baf2" stroke-width="2">
+        <path d="M184 295V131Q184 119 196 119H224M184 295V455Q184 467 196 467H224M184 367H224"/>
+        <path d="M394 235V271Q394 283 406 283H434M394 247H434"/>
+        <path d="M681 199V235Q681 247 693 247H718M681 211H718"/>
+      </g>
+      <g stroke="#829ca3" stroke-width="1.8">
+        <path d="M358 119H434M434 83H406Q394 83 394 95V143Q394 155 406 155H434"/>
+        <path d="M294 367H434M434 331H406Q394 331 394 343V391Q394 403 406 403H434"/>
+        <path d="M312 467H394M434 449H406Q394 449 394 461V473Q394 485 406 485H434"/>
+      </g>
+      <path d="M117 295H172Q184 295 184 283V259Q184 247 196 247H224M309 247H382Q394 247 394 235V223Q394 211 406 211H434M652 211H669Q681 211 681 199V187Q681 175 693 175H718" stroke="#ffca63" stroke-width="3.5"/>
+    </g>
+    <g fill="#002b36" stroke="#a7babf" stroke-width="2">
+      <circle cx="434" cy="83" r="5"/><circle cx="434" cy="119" r="5"/><circle cx="434" cy="155" r="5"/>
+      <circle cx="434" cy="331" r="5"/><circle cx="434" cy="367" r="5"/><circle cx="434" cy="403" r="5"/>
+      <circle cx="434" cy="449" r="5"/><circle cx="434" cy="485" r="5"/>
+      <circle cx="650" cy="537" r="5"/>
+    </g>
+    <g fill="#65baf2">
+      <circle cx="224" cy="119" r="6"/><circle cx="224" cy="367" r="6"/><circle cx="224" cy="467" r="6"/>
+      <circle cx="434" cy="247" r="6"/><circle cx="434" cy="283" r="6"/>
+      <circle cx="718" cy="211" r="6"/><circle cx="718" cy="247" r="6"/>
+      <circle cx="440" cy="537" r="6"/>
+    </g>
+    <g fill="#ffca63">
+      <circle cx="224" cy="247" r="6"/><circle cx="434" cy="211" r="6"/>
+      <circle cx="718" cy="175" r="6"/><circle cx="718" cy="175" r="11" fill="none" stroke="#ffca63" stroke-width="2"/>
+      <circle cx="192" cy="537" r="6"/><circle cx="192" cy="537" r="10" fill="none" stroke="#ffca63" stroke-width="2"/>
+    </g>
+    <g font-size="18">
+      <g fill="#ffca63" font-weight="bold">
+        <text x="28" y="290">Climate</text><text x="28" y="313">model</text>
+        <text x="239" y="253">Ocean</text>
+        <text x="449" y="217" font-size="17">Horizontal dynamics</text>
+        <text x="738" y="181" font-size="17">Geometry reconstruction</text>
+      </g>
+      <g fill="#89cdfb">
+        <text x="239" y="125">Atmosphere</text>
+        <text x="239" y="373">Land</text>
+        <text x="239" y="473">Sea ice</text>
+        <text x="449" y="253">Tracer transport</text>
+        <text x="449" y="289">Vertical mixing</text>
+        <text x="738" y="217">Pressure gradients</text>
+        <text x="738" y="253">Momentum advection</text>
+      </g>
+      <text x="449" y="89">Atmospheric dynamics</text>
+      <text x="449" y="125">Radiation</text>
+      <text x="449" y="161">Convection</text>
+      <text x="449" y="337">Soil thermodynamics</text>
+      <text x="449" y="373">Hydrology</text>
+      <text x="449" y="409">Vegetation</text>
+      <text x="449" y="455">Thermodynamics</text>
+      <text x="449" y="491">Dynamics</text>
+    </g>
+    <g font-size="16" fill="#fdf6e3">
+      <text x="212" y="543">Current target</text>
+      <text x="456" y="543">Profiled</text>
+      <text x="666" y="543">Yet to explore</text>
+    </g>
+  </g>
+</svg>

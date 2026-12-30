@@ -1,5 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="240" viewBox="0 0 1000 240" role="img" aria-labelledby="title">
   <title id="title">PROBE — GCM optimization. A probe touches Boston, Massachusetts, on a gridded Earth on a monitor. A code window shows a deletion in red and an addition in green.</title>
+  <style>
+    @media (prefers-color-scheme: light) {
+      .background { fill: #fdf6e3; }
+      .ink { stroke: #002b36; }
+      .subtitle { fill: #445762; }
+      .window { fill: #073642; }
+      .probe-body { fill: #002b36; stroke: #fdf6e3; }
+      .grip { stroke: #fdf6e3; }
+      .buttons { fill: #fdf6e3; }
+    }
+  </style>
   <defs>
     <clipPath id="globe"><circle r="74"/></clipPath>
     <linearGradient id="silver" x2="100%" y2="25%">
@@ -10,8 +21,8 @@
       <stop stop-color="#596678"/><stop offset="1" stop-color="#c8cfd9"/>
     </linearGradient>
   </defs>
-  <rect width="1000" height="240" rx="18" fill="#002b36"/>
-  <path d="M841 38 C910 10 947 64 907 68 C870 72 892 18 928 30 Q951 38 947 94" fill="none" stroke="#fdf6e3" stroke-width="7" stroke-linecap="round"/>
+  <rect width="1000" height="240" rx="18" class="background" fill="#002b36"/>
+  <path d="M841 38 C910 10 947 64 907 68 C870 72 892 18 928 30 Q951 38 947 94" fill="none" stroke="#fdf6e3" class="ink" stroke-width="7" stroke-linecap="round"/>
   <g transform="translate(-10 0)">
     <path d="M667 185H727L733 214H661Z" fill="url(#stand)"/>
     <rect x="630" y="212" width="134" height="10" rx="5" fill="url(#silver)"/>
@@ -34,10 +45,10 @@
   </g>
   <g transform="translate(796 96)">
     <rect x="-4" y="-4" width="190" height="111" rx="14" fill="#002b36"/>
-    <rect width="182" height="103" rx="10" fill="#fdf6e3"/>
+    <rect width="182" height="103" class="window" rx="10" fill="#fdf6e3"/>
     <rect x="143" y="-10" width="16" height="14" rx="3" fill="#93a1a1"/>
     <rect x="5" y="20" width="172" height="78" rx="5" fill="#002b36"/>
-    <g fill="#073642"><circle cx="13" cy="10" r="3.5"/><circle cx="25" cy="10" r="3.5"/><circle cx="37" cy="10" r="3.5"/></g>
+    <g fill="#073642" class="buttons"><circle cx="13" cy="10" r="3.5"/><circle cx="25" cy="10" r="3.5"/><circle cx="37" cy="10" r="3.5"/></g>
     <rect x="6" y="37" width="170" height="21" fill="#502a40"/>
     <rect x="6" y="59" width="170" height="21" fill="#133f3e"/>
     <g stroke-linecap="round" fill="none">
@@ -49,18 +60,18 @@
     </g>
   </g>
   <g transform="translate(697.81 77.16) rotate(-15.30) scale(0.8942)">
-    <path d="M0 0L38 -5V5Z" fill="#fdf6e3" stroke="#002b36" stroke-width="2"/>
+    <path d="M0 0L38 -5V5Z" class="probe-body" fill="#fdf6e3" stroke="#002b36" stroke-width="2"/>
     <path d="M29 -6L75 -14V14L29 6Z" fill="#ffca64" stroke="#002b36" stroke-width="3"/>
     <rect x="137" y="-9" width="34" height="18" rx="5" fill="#93a1a1"/>
-    <rect x="74" y="-17" width="77" height="34" rx="10" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
-    <rect x="66" y="-24" width="13" height="48" rx="5" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
-    <path d="M91 -7V7 M100 -7V7 M109 -7V7 M118 -7V7" stroke="#002b36" stroke-width="4" stroke-linecap="round"/>
+    <rect x="74" y="-17" width="77" height="34" rx="10" class="probe-body" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
+    <rect x="66" y="-24" width="13" height="48" rx="5" class="probe-body" fill="#fdf6e3" stroke="#002b36" stroke-width="3"/>
+    <path class="grip" d="M91 -7V7 M100 -7V7 M109 -7V7 M118 -7V7" stroke="#002b36" stroke-width="4" stroke-linecap="round"/>
     <rect x="131" y="-14" width="8" height="28" fill="#ffca64"/>
     <circle r="8" fill="#002b36" stroke="#ffcd69" stroke-width="2.5"/>
     <circle r="3.5" fill="#ffcd69"/>
   </g>
-  <text x="55" y="192" font-family="monospace" font-weight="bold" font-size="25" letter-spacing="2.5" fill="#cbd1da">for GCM optimization</text>
-  <g transform="translate(65 56)" fill="none" stroke="#fdf6e3" stroke-width="19">
+  <text x="55" y="192" font-family="monospace" font-weight="bold" font-size="25" letter-spacing="2.5" fill="#cbd1da" class="subtitle">for GCM optimization</text>
+  <g transform="translate(65 56)" fill="none" stroke="#fdf6e3" class="ink" stroke-width="19">
     <path d="M0 92 V0 H38 A23 23 0 0 1 38 46 H0"/>
     <path d="M96 92 V0 H134 A23 23 0 0 1 134 46 H96 M127 46 L161 87"/>
     <rect x="196" width="65" height="82" rx="31"/>

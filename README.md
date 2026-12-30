@@ -47,8 +47,8 @@ Append `verbose` to see the updated table after each decision or automated batch
 
 ## How it works
 
-1. **Profile** a representative run and locate the most expensive operations.
-2. **Rank** all credible candidates by expected time saved across the model, risk and effort. The default audit stops here.
+1. **Profile** a representative run. Start with the major components and follow the most promising branches down to individual operations.
+2. **Rank** all credible candidates by expected wall time saved, risk and effort. Account for work that runs in parallel. The default audit stops here.
 3. **Optimize** each candidate separately while preserving the physics and numerical scheme.
 4. **Benchmark** correctness first, then compare paired timings on matched hardware.
 5. **Evaluate** accuracy, time saved and code complexity. Test compatible winners together.
@@ -56,6 +56,22 @@ Append `verbose` to see the updated table after each decision or automated batch
 Profiling includes a quick numerical check of the expensive operation. A bitwise match can reproduce an existing bug. For a focused investigation, try `$probe verify tracer conservation`. PROBE reports the expected result, measured error, tolerance and limits of the test.
 
 When gains flatten or timings disagree, PROBE checks where time still goes and whether the algorithm can avoid that work. It continues while a useful test fits the budget, pauses when blocked and finishes when the goal is verified or further testing is unlikely to pay off. The number of attempts does not determine when to stop.
+
+### How does PROBE decide where to look next?
+
+This illustrative profiling tree is inspired by ROCKE-3D. PROBE compares the major components, then follows the branch with the most promising time savings. Here it narrows the investigation to geometry reconstruction in the ocean.
+
+![A profiling tree with the path from climate model through ocean and horizontal dynamics to geometry reconstruction highlighted in gold.](assets/profiling-tree.svg)
+
+**Why switch branches?** Suppose the ocean and atmosphere run in parallel for 60 and 40 seconds before exchanging data. Cutting ocean time by 25 seconds brings it down to 35 seconds. The model saves **20 seconds** because the ocean now waits five seconds for the atmosphere. PROBE would investigate the atmosphere next.
+
+### The reasoning behind PROBE
+
+Three ideas guide the [optimization workflow](SKILL.md#1-profile).
+
+- [Amdahl’s law](https://en.wikipedia.org/wiki/Amdahl%27s_law) helps estimate how much faster the whole model could run if one calculation speeds up and other costs stay fixed.
+- [Critical path analysis](https://en.wikipedia.org/wiki/Critical_path_method) identifies which chain of dependent tasks determines when the model can advance.
+- [Best-first search](https://en.wikipedia.org/wiki/Best-first_search) inspires how PROBE chooses the next branch to explore. It weighs likely time savings against the effort to investigate and revisits that choice as measurements come in.
 
 ## Tracking progress
 
@@ -67,7 +83,9 @@ The final scorecard compares the retained changes directly with the starting imp
 
 **`PROBE_LOG.md`** lets you or another agent resume work across sessions without repeating tests. Before suggesting a repeat, PROBE checks past results and explains why the outcome might differ.
 
-Start at the top for the current decision, next test and campaign summaries. The inventory lists pending work. The history separates performance and numerical findings by type and links to detailed evidence, including failed and inconclusive tests.
+The [profiling tree](templates/performance-ledger.md#profiling-tree) and pending tests follow the current decision at the top of the log. The tree follows the diagram above, with branches stacked vertically so long routine names wrap. The history keeps failed and inconclusive tests alongside successful ones.
+
+You can steer the search in plain language. For example, “Focus on the ocean and defer tracer transport until restart checks pass.” PROBE skips that branch and its descendants, including on resume. Rejecting one experiment leaves other ideas on the same branch available.
 
 PROBE uses `<model-root>/PROBE_LOG.md` by default. You can specify another path. Only an authorized optimization or verification run creates or updates the log. See the [blank template](templates/performance-ledger.md).
 
