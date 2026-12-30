@@ -96,6 +96,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
+- [ ] Does every integration stage need every output?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A costly derived field rebuilt after the last stage and again after a correction or remap.
+
+  **Try** — Skip only the unused calculation on that stage. Keep outputs needed by the correction itself.
+
+  **Verify** — Check the next stage, diagnostics, restart writes and early exits. Keep all ranks participating in required collectives.
+
+  </details>
+
 - [ ] Do successive lookups follow an ordered coordinate?
 
   <details>
@@ -163,6 +176,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
 
   </details>
 
+- [ ] Would moving the inner loop next to the routine it calls reduce runtime?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A hot loop that calls a small routine in another module once per level or cell.
+
+  **Try** — Move the loop into the module that owns the operation. Pass one column or block per call while preserving traversal order.
+
+  **Verify** — Compare against the original loop on full and partially masked blocks. Include the cost of any array copies. Check compiler reports before attributing a gain to inlining.
+
+  </details>
+
 - [ ] Is the compiler vectorizing independent work?
 
   <details>
@@ -201,6 +227,19 @@ For each new item, give a measurable symptom, one experiment and a failure mode 
   **Try** — Narrow one exchange to the sides and rows actually read.
 
   **Verify** — Test corners, periodic boundaries, masked faces and ranks owning only one row.
+
+  </details>
+
+- [ ] Which halo cells need local calculations after an exchange?
+
+  <details>
+  <summary>Experiment and checks</summary>
+
+  **Look for** — A derived field computed on both halo rows when the next stencil reads only one side.
+
+  **Try** — Trace the first read in each direction for each active scheme. Limit the calculation to the rows used and leave communication unchanged.
+
+  **Verify** — Compare boundary tendencies with the control on narrow subdomains, including masked cells. Check later stages for stale halo reads.
 
   </details>
 
