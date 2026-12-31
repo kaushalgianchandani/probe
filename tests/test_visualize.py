@@ -73,12 +73,11 @@ class HistoryTests(unittest.TestCase):
         self.assertIn('Open decisions', page)
         self.assertIn('id="view1"', page)
 
-    def test_readme_matches_example(self):
-        example = (ROOT / "README.md").read_text(encoding="utf-8").split("PROBE [2/5] Rank")[1].split("```")[0]
-        _, items = parse(DEMO)
-        for item in items:
-            if item.rank:
-                self.assertIn(f'#{item.rank} {item.id} {item.operation}', ' '.join(example.split()))
+    def test_readme_links_to_demo_and_diagrams(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for path in ("examples/PROBE-demo.md", "assets/probe.svg", "assets/profiling-tree.svg"):
+            self.assertIn(f"({path})", readme)
+            self.assertTrue((ROOT / path).is_file())
 
     def test_inline_reasons_and_links(self):
         page = render(DEMO).split('<aside>')[0]

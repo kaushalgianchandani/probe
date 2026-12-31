@@ -1,12 +1,8 @@
-![PROBE · GCM optimization](assets/probe.svg)
+![PROBE for GCM optimization. Profile, rank, optimize, benchmark and evaluate, then reassess priorities across branches.](assets/probe.svg)
 
-<p align="center"><strong>Profile · Rank · Optimize · Benchmark · Evaluate</strong></p>
-
-PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, test whether faster code preserves the science and track what you’ve already tried.
+PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, measure how much time a change saves and check that the science holds up.
 
 [**Latest release · v0.4.1**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.4.1) · [Roadmap](#roadmap) · [Contribute](#contributing)
-
-[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.1/PROBE-demo.html) and open it in a browser. Switch profiles to compare branch timings, then select **Proposed** to explore ranked ideas. The [example data](examples/PROBE-demo.md) are fictional.
 
 ## Get started
 
@@ -16,7 +12,7 @@ Give your coding agent this prompt.
 Install PROBE from https://github.com/kaushalgianchandani/probe using its INSTALL.md.
 ```
 
-Open your model directory and enter `$probe` in Codex or `/probe` in Claude Code. The first audit leaves your model unchanged.
+From your model directory, enter `$probe` in Codex or `/probe` in Claude Code. The first audit ranks opportunities and leaves your model unchanged.
 
 <details>
 <summary>Manual installation and reproducible versions</summary>
@@ -62,64 +58,31 @@ Append `verbose` for step-by-step reporting or `quiet` for final results only.
 
 ## How it works
 
-PROBE follows calls from model components down to individual operations and checks the paths against the source. It compares likely wall time saved with the effort to implement and verify each change.
+PROBE follows calls from the whole model down to individual operations. It checks each path against the source and uses measured timings to decide where to look closer.
 
 ![The highlighted path leads from the climate model through ocean and horizontal dynamics to geometry reconstruction.](assets/profiling-tree.svg)
 
 *Illustrative profiling tree inspired by [ROCKE-3D](https://simplex.giss.nasa.gov/gcm/ROCKE-3D/).*
 
-In optimize mode, PROBE tests each change separately, checks scientific consistency and compares paired timings against an unchanged control. It then tests compatible improvements together.
-
 ### How does PROBE decide where to look next?
 
-[Best-first search](https://en.wikipedia.org/wiki/Best-first_search) guides the [optimization workflow](SKILL.md#1-profile). After each test, the agent compares promising branches across the whole tree. A result in the ocean can move the atmosphere to the top of the list.
+The agent uses [best-first search](https://en.wikipedia.org/wiki/Best-first_search) to compare promising branches across the tree. After each test, it revisits three questions.
 
-```mermaid
-flowchart LR
-    A["Explore a branch"] --> B["Estimate wall time saved"]
-    B --> C["Rank by savings and effort"]
-    C --> D["Test and verify"]
-    D -->|"Update the profile and reconsider all branches"| A
-```
+| Question | How PROBE answers it |
+|---|---|
+| How much time could we save? | [Amdahl’s law](https://en.wikipedia.org/wiki/Amdahl%27s_law) relates a faster calculation to the time saved across the whole model. |
+| Would the model finish sooner? | [Critical path analysis](https://en.wikipedia.org/wiki/Critical_path_method) identifies which tasks hold up the next step when work overlaps. |
+| Which change should we test first? | [Pareto dominance](https://en.wikipedia.org/wiki/Pareto_efficiency) favors greater savings for the same effort, or less effort for the same savings. When each option has an advantage, both stay in consideration. |
 
-- [Amdahl’s law](https://en.wikipedia.org/wiki/Amdahl%27s_law) helps estimate the overall benefit of speeding up one calculation.
-- [Critical path analysis](https://en.wikipedia.org/wiki/Critical_path_method) identifies which tasks determine when the model can advance.
-- [Pareto dominance](https://en.wikipedia.org/wiki/Pareto_efficiency) gives priority to a change that saves more time for the same or less effort, or saves the same time for less effort.
+In [optimize mode](SKILL.md#3-optimize), PROBE tests each change separately against an unchanged control. It compares paired timings and checks scientific consistency before combining compatible improvements.
 
-<details>
-<summary>Worked example — Choosing what to optimize next</summary>
+## Explore your results
 
-Suppose the ocean and atmosphere run in parallel for 60 and 40 seconds before exchanging data. Cutting ocean time by 25 seconds saves **20 seconds** overall. The ocean now waits five seconds for the atmosphere, so PROBE would investigate the atmosphere next.
+[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.1/PROBE-demo.html) and open it in a browser. It uses [fictional data](examples/PROBE-demo.md). Switch profiles to compare timings, select **Proposed** for ranked ideas or **Open** for pending decisions, and follow an underlined ID to the evidence.
 
-In a separate example, three changes could save 28, 65 and 18 seconds per model day. The 28-second and 18-second changes both take low effort, so the larger saving takes priority. The 65-second change takes medium effort. PROBE considers it alongside the 28-second change because each has an advantage.
+**PROBE remembers what you’ve tried.** Authorized optimization and verification runs update `PROBE_LOG.md` in your model directory. The agent can resume from that record across sessions, including failed and inconclusive experiments.
 
-</details>
-
-## What to expect
-
-The [example session](examples/PROBE-demo.md) ranks two untested ideas in the ocean branch. The ocean takes 60 of the 100 seconds per model day. Geometry reconstruction accounts for 20 seconds of that total.
-
-```text
-PROBE [2/5] Rank
-Example climate model                       Runtime (% of total)
-└── Ocean                                         01:00 (60.0%)
-    ├── Horizontal dynamics                     35.00 s (35.0%)
-    │   └── Geometry reconstruction             20.00 s (20.0%)
-    │       └── #1  O4  Reuse unchanged layer thickness
-    ├── Vertical mixing                          6.00 s  (6.0%)
-    │   └── #2  O5  Check for temporary arrays
-    └── Tracer transport · 1 Open               14.00 s (14.0%)
-```
-
-The first check is whether the layer boundaries move between calls. A benchmark will tell you how much of those 20 seconds you can save.
-
-**PROBE remembers what you’ve tried.** It uses `PROBE_LOG.md` in your model directory to resume across sessions, including failed and inconclusive experiments. Only authorized optimization or verification runs update the log.
-
-When an authorized campaign pauses or ends with an updated log, your agent also generates `PROBE_LOG.html` locally with Python 3.9+. Choose **Proposed** for ranked ideas or **Open** for decisions awaiting review. Expand a row for its rationale or follow the underlined ID to the evidence. Switching profiles updates timings while keeping priorities fixed.
-
-The PROBE logo links to GitHub. The offline HTML contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
-
-Steer the search in plain language. Try “Focus on the ocean and defer tracer transport until restart checks pass.”
+When a campaign pauses or ends with an updated log, the agent also generates `PROBE_LOG.html` locally with Python 3.9+. The offline report contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
 
 <details>
 <summary><strong>What does PROBE record?</strong></summary>
