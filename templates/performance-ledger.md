@@ -43,7 +43,9 @@ Use Performance or Numerical for Kind. Use Proposed for an eligible, untested id
 
 ## Runtime profiles
 
-Optional. Enter totals first, with the preferred profile first. Give each configuration a distinct name. State the revision, hardware, rank count, averaging method and whether the measurement is historical in Context. Use an Interval such as `per step` or `per model day`.
+Optional. Each profile here appears in the interactive tree. Show up to three by default. List the most relevant production profile first so it opens by default. Follow the user’s preferred selection and order, even if they choose more. Keep the totals, branch timings and context of profiles removed from this view under [Evidence](#evidence).
+
+Enter totals before branch timings. Give each configuration a distinct name. State the revision, hardware, rank count, averaging method and whether the measurement is historical in Context. Use an Interval such as `per step` or `per model day`.
 
 | Profile | Interval | Seconds | Context |
 |---|---|---|---|
