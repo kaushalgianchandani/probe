@@ -4,6 +4,17 @@ Replace the title with the model name. Keep this file at `<model-root>/PROBE_LOG
 
 ## Current decision
 
+The live view reads the following one-line fields. Replace placeholders as you work. Use the model repository name for the title and the investigation for Campaign. Use one stage name or Paused or Complete. Keep only notes for stages used in this campaign. Preserve earlier evidence under History.
+
+- Campaign: Investigation name
+- Stage: Profile
+- Activity: Current operation or latest outcome
+- Profile: Baseline, measurement interval and dominant cost
+- Rank: Which test comes first and why
+- Optimize: What changed and what stayed fixed
+- Benchmark: Matched measurements, variability and correctness checks
+- Evaluate: Decision, limitations and next step
+
 - **Scope and baseline** — Target, baseline ID and remaining budget
 - **Decision** — What the evidence supports and what remains uncertain
 - **Next test** — ID, command, stopping criterion and any blocker. Include a job or session ID for a running test.

@@ -4,6 +4,12 @@ This fictional session illustrates how a profile guides the next investigation. 
 
 ## Current decision
 
+- Campaign: Fictional climate model
+- Stage: Rank
+- Activity: Choose the next ocean test
+- Profile: The ocean accounts for 60 s of a 100 s coupled model day.
+- Rank: Check whether layer thickness changes between calls before testing reuse.
+
 The ocean takes 60 s of a 100 s model day on 16 ranks. Start with repeated geometry calculations in horizontal dynamics. Check that layer boundaries stay fixed before reusing any result. The four-rank run used a different revision and covers one step.
 
 ## Runtime profiles

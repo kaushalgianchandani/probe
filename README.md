@@ -41,7 +41,7 @@ To rebuild the demo, run `python3 scripts/visualize.py examples/PROBE-demo.md` f
 | `$probe optimize` | Implement and benchmark improvements. |
 | `$probe verify` | Check a numerical property or investigate a suspected error. |
 | `$probe history` | Review past experiments. |
-| `$probe visualize` | Show recorded timings, priorities and decisions from your log. |
+| `$probe visualize` | Open an offline report or add `--watch` to follow the campaign locally. |
 | `$probe review` | Evaluate existing evidence. |
 | `$probe resume` | Continue a saved investigation. |
 | `$probe contribute` | Draft a contribution for your review. |
@@ -81,6 +81,10 @@ In [optimize mode](SKILL.md#3-optimize), PROBE tests each change separately agai
 [Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.1/PROBE-demo.html) and open it in a browser. It uses [fictional data](examples/PROBE-demo.md). Switch profiles to compare timings, select **Proposed** for ranked ideas or **Open** for pending decisions, and follow an underlined ID to the evidence.
 
 **PROBE remembers what you’ve tried.** Authorized optimization and verification runs update `PROBE_LOG.md` in your model directory. The agent can resume from that record across sessions, including failed and inconclusive experiments.
+
+**Follow a campaign** with `$probe visualize --watch`. Open the private local link the agent prints. Select a stage to review its notes. Turn off **Follow active test** to keep reading a branch while the investigation continues. The view reflects saved log updates and cannot control the agent.
+
+To run the viewer yourself, use `python3 scripts/visualize.py /path/to/PROBE_LOG.md --watch` from this repository. Stop the viewer with Ctrl+C. Keep the link private. It exposes the full log on this machine.
 
 When a campaign pauses or ends with an updated log, the agent also generates `PROBE_LOG.html` locally with Python 3.9+. The offline report contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
 

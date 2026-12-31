@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render an offline snapshot of a PROBE performance ledger. Python 3.9+."""
+"""Render or watch a PROBE performance ledger. Python 3.9+."""
 
 import argparse
 from collections import Counter
@@ -76,7 +76,7 @@ def cells(line):
     return [s.replace(r"\|", "|").strip() for s in re.split(r"(?<!\\)\|", line.strip("|"))]
 
 
-def parse(text, profiles=None):
+def parse(text, profiles=None, workflow=None):
     """Read only the named ledger tables. Never execute or embed Markdown as HTML."""
     if profiles is None:
         profiles = {}
@@ -103,6 +103,10 @@ def parse(text, profiles=None):
                 branch = ""
             elif section == "branch index" and line.startswith("### "):
                 branch = re.sub(r"(?: · \d+ (?:Open|Proposed))+$", "", re.sub(r"^\d+\. ", "", heading))
+        if section == "current decision" and workflow is not None and line.startswith("- "):
+            name, sep, value = line[2:].partition(":")
+            if sep:
+                workflow[name] = value.strip()
         if not line.startswith("|") or section not in {"inventory", "experiment history", "branch index", "runtime profiles"}:
             columns = []
             continue
@@ -261,7 +265,7 @@ def link(item):
 
 def record(item, shared="", profiles=None):
     state = item.status.lower()
-    color = state if state in ("open", "accepted", "proposed") else ""
+    color = state if state in ("open", "accepted", "proposed", "active") else ""
     source = ""
     if item.source and not shared:
         source = f'<small class="location">{escape(item.source)}</small>'
@@ -276,7 +280,7 @@ def record(item, shared="", profiles=None):
     reason = escape(item.reason or "No reason recorded in the log.")
     impact = "".join(f"<p>{label} · {escape(value)}</p>" for label, value in
                      (("Expected impact", item.impact), ("Effort", item.effort)) if value)
-    return (f'<li><details class="trial"><summary class="record">{row}</summary>'
+    return (f'<li><details data-key="trial:{escape(item.id)}" class="trial"><summary class="record">{row}</summary>'
             f'<div class="result"><p>{reason}</p>{impact}</div></details></li>')
 
 
@@ -306,15 +310,15 @@ def tree(nodes, profiles, closed, parent=""):
                  f'{timers(profiles, path)}')
         if content:
             opened = " open" if not parent and path not in closed and len(nodes) == 1 else ""
-            body.append(f'<details{opened}><summary class="branch">{label}</summary>{content}</details>')
+            body.append(f'<details data-key="branch:{escape(path)}"{opened}><summary class="branch">{label}</summary>{content}</details>')
         else:
             body.append(f'<div class="branch leaf">{label}</div>')
     return "".join(body), counts, shared
 
 
-def render(text):
-    profiles = {}
-    title, rows = parse(text, profiles)
+def render(text, *, viewer=None):
+    profiles, workflow = {}, {}
+    title, rows = parse(text, profiles, workflow)
     nodes, closed = paths(rows, profiles)
     content, counts, _ = tree(nodes, profiles, closed)
     panel, css = profile_panel(profiles)
@@ -334,7 +338,10 @@ def render(text):
     commits = {x.commit for x in rows if x.status.lower() == "accepted" and x.commit}
     key = "".join(f'<div><dt class="{label.lower()}">{label}</dt><dd>{meaning}</dd></div>'
                   for label, meaning in DECISIONS.items())
-    return page.substitute(key=key, title=escape(title), icon=(ROOT / "assets/probe-icon.svg").read_text(),
+    extra = dict(watch_css="", policy="", workflow="", follow="", script="", mode="snapshot")
+    if viewer:
+        title, extra = viewer(workflow, rows)
+    return page.substitute(**extra, key=key, title=escape(title), icon=(ROOT / "assets/probe-icon.svg").read_text(),
                            total=len(rows), pending=counts["open"], commits=len(commits),
                            proposed=counts["proposed"], profiles=panel, profile_css=css,
                            filters=choices("view", labels), selections="".join(lists),
@@ -344,7 +351,14 @@ def render(text):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path, nargs="?", default=Path("PROBE_LOG.md"))
+    parser.add_argument("--watch", action="store_true", help="Serve the log read-only on localhost until interrupted")
     args = parser.parse_args()
+    if args.watch:
+        if args.log.suffix.lower() != ".md" or args.log.is_symlink() or not args.log.is_file():
+            parser.error("Watch an existing regular Markdown file.")
+        from watch import serve
+        serve(args.log.absolute(), render)
+        return
     output = args.log.with_suffix(".html")
     try:
         if args.log.suffix.lower() != ".md" or output.is_symlink():

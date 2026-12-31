@@ -11,7 +11,7 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 - `$probe optimize` works through the ranked inventory within scope and budget. Isolate each change before testing combinations.
 - `$probe verify` investigates one routine, symptom or physical property using the [numerical checklist](references/numerical-checklist.md). Skip performance ranking and timing. If no target is clear, ask for one. Use existing evidence and authorized scratch tests. Leave model code and configurations untouched.
 - `$probe history` lists [past experiments](templates/performance-ledger.md#experiment-history) for the requested scope, newest first. Show ID, date, target, kind, test or change, measured result and scope, decision and reason. Include failed and inconclusive attempts. If records are missing or partial, say so. Read only the selected log and linked local evidence, then stop. Never edit files, profile or run tests in this mode.
-- `$probe visualize` renders the existing model log once using [Interactive history](#interactive-history). Write only the HTML snapshot. Skip profiling, model execution and log edits, then stop.
+- `$probe visualize` renders a snapshot by default. Add `--watch` for the read-only [live view](#interactive-history). Neither mode profiles, runs the model or edits the log.
 - `$probe review` evaluates existing evidence without edits or new experiments.
 - `$probe resume` reads the saved profiling tree when present and the inventory. Verify the baseline, inputs, scope and remaining budget. Check any interrupted test before restarting it. Respect pauses and resume in the original mode only when authorized. Reprofile if the baseline changed and keep old results labeled. Default to audit when scope is unclear.
 - `$probe contribute` follows [Contribution drafts](#contribution-drafts) only. Skip the optimization workflow.
@@ -26,9 +26,13 @@ On entry or resume, after each batch and before pausing or stopping, run the [lo
 
 ## Interactive history
 
+For authorized optimization and verification, keep the [current decision](templates/performance-ledger.md#current-decision) up to date as work progresses. Set the stage and activity when they change, mark the current test Active in the inventory and record the evidence for each stage used. Update the decision before pausing or finishing. Never imply that a queued test has run.
+
+For `--watch`, append `--watch` to the renderer command below. Start one local viewer for the existing log and share the printed private URL with the user. Keep it out of logs and commits. If background execution or loopback is unavailable, provide the command for a separate terminal. Stop only the viewer on request or with Ctrl+C. It follows saved updates and never controls the investigation. When watch is requested with optimization, start after saving the first inventory and continue the authorized work.
+
 When authorized optimization or verification work updates the log, including on resume, render once at pause or completion after the log checks. Skip this step for `no HTML`, read-only sessions or projects that prohibit generated files. For an explicit visualization request use the same renderer.
 
-Run `python3 "<installed PROBE directory>/scripts/visualize.py" "<model-root>/PROBE_LOG.md"` with the actual paths. Link the sibling HTML file and flag that it embeds the entire log. Keep it local and untracked. If Python 3.9+ or supported tables are missing, or rendering fails, report why the snapshot is unavailable or stale. Preserve the Markdown and unrelated files.
+Run `python3 "<installed PROBE directory>/scripts/visualize.py" "<model-root>/PROBE_LOG.md"` with the actual paths. For snapshots, link the sibling HTML file and flag that it embeds the entire log. Keep it local and untracked. If Python 3.9+ or supported tables are missing, or rendering fails, report why the snapshot is unavailable or stale. Preserve the Markdown and unrelated files.
 
 ## Scope and prior work
 
