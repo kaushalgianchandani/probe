@@ -85,6 +85,30 @@ class HistoryTests(unittest.TestCase):
             self.assertRegex(page, f'>{outcome}</span>.*?</summary><div class="result"><p>[^<]+')
         self.assertNotIn('No reason recorded', page)
 
+    def test_compact_key_and_legacy_labels(self):
+        text = """## Inventory
+| ID | Status | Branch |
+|---|---|---|
+| A | Aside | Heat |
+| B | Screen | Heat |
+| C | Pass | Heat |
+| D | an <old> label | Heat |
+| E | Hold | Heat |
+| F | Inconclusive | Heat |
+| G | Staged | Heat |
+"""
+        _, rows = parse(text)
+        self.assertEqual([x.status for x in rows], [
+            'Deferred', 'Recorded', 'Recorded', 'Recorded', 'Deferred', 'Unclear', 'Staged'])
+        page = render(text).split('<aside>')[0]
+        key = page.split('id="decision-key"')[1].split('</dl>')[0]
+        self.assertEqual(key.count('<dt'), 5)
+        for label in ('Open', 'Accepted', 'Rejected', 'Unclear', 'Deferred'):
+            self.assertIn(f'>{label}</dt>', key)
+        self.assertIn('Initial test.', page)
+        self.assertIn('an &lt;old&gt; label', page)
+        self.assertNotIn('>Aside<', page)
+
     def test_legacy_index(self):
         text = """## Branch index
 ### 1. Ocean > Mixing · 1 Open

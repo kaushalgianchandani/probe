@@ -39,7 +39,7 @@ Example climate model · 2 Proposed · 2 Open
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
 |---|---|---|---|---|---|---|---|---|---|
 
-Use Performance or Numerical for Kind. Use Proposed for an eligible, untested idea. Give each proposal a distinct positive integer rank in the current inventory. Record the target profile under Current decision. Explain the priority in Reason and name the next check in Proposed test. Use Open for decisions awaiting review. Use Uninvestigated for a known routine with no specific proposal. Other states include Queued, **Active**, Paused and Deferred. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+Use Performance or Numerical for Kind. Use Proposed for an eligible, untested idea. Give each proposal a distinct positive integer rank in the current inventory. Record the target profile under Current decision. Explain the priority in Reason and name the next check in Proposed test. Use Open for decisions awaiting review. Use Uninvestigated for a known routine with no specific proposal. Use Staged for prepared runs, Queued after submission and Active while running. Closed ends an investigation. Recorded preserves evidence without a decision. Use one current label per entry. Replace progress with a decision when one is made. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Runtime profiles
 
@@ -105,7 +105,7 @@ Update when reassessing or stopping optimization.
 | ID | Date | Kind | Baseline | Target | Measured result and scope | Decision | Branch | Source | Reason | Commit |
 |---|---|---|---|---|---|---|---|---|---|---|
 
-Move completed tests here, newest first. Link each ID to its evidence. Include failures and inconclusive results. Use Recommended or Rejected for performance decisions and Pass or Fail for numerical checks. Either can be Inconclusive. Record adoption separately.
+Move completed tests here, newest first. Link each ID to its evidence. Include failures and inconclusive results. Use Open for a pending decision, Accepted for adoption, Rejected for a failed selection criterion, Unclear for inconclusive evidence and Deferred for work set aside. Put recommendations and numerical pass/fail results in the evidence. Keep test types in Kind. Preserve the original result when the current decision changes.
 
 ## Baselines
 

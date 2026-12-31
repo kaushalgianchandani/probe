@@ -46,6 +46,10 @@ Use the saved tree as an index. Start with the current decision and relevant bra
 
 Follow the user’s priorities. Focus on a selected branch and its descendants until the user broadens scope or the requested work ends. Mark the current test **Active**, eligible untested ideas **Proposed** and decisions awaiting review **Open**. Rejecting one experiment leaves its branch open to other ideas.
 
+Use only five decision labels in the tree and ledger. **Open** awaits a decision, **Accepted** means adopted, **Rejected** means ruled out by evidence, **Unclear** means the evidence is inconclusive and **Deferred** means set aside. Record recommendations, screening results and numerical pass/fail evidence in the reason. An initial test alone implies no verdict.
+
+Keep [progress labels](templates/performance-ledger.md#inventory) separate from decisions. Preserve older evidence without guessing outcomes. Check that the inventory, branch index and tree agree on each current ID before rendering.
+
 **Deferred** pauses a branch until its recorded condition is verified or the user reopens it. **Closed** means the work is complete or the user ruled it out. Label user exclusions **Closed by user** on the branch and defer affected proposals. Only the user can reopen an excluded branch. Revisit completed work under the retest rules above.
 
 Apply restrictions to descendants and affected tests, including combinations, before ranking, batching and resuming. Skip blocked work and continue eligible branches in scope. Preserve separate child restrictions when a parent reopens. Record decisions in the tree when authorized. Report them in chat otherwise.
