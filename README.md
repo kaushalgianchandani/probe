@@ -4,9 +4,9 @@
 
 PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, test whether faster code preserves the science and track what you’ve already tried.
 
-[**Latest release · v0.4.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.4.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[**Latest release · v0.4.1**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.4.1) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
-**New in v0.4.0** · [Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.0/PROBE-demo.html) and open it in a browser. Switch profiles to compare branch timings, then select **Proposed** to explore ranked ideas. The [example data](examples/PROBE-demo.md) are fictional.
+[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.1/PROBE-demo.html) and open it in a browser. Switch profiles to compare branch timings, then select **Proposed** to explore ranked ideas. The [example data](examples/PROBE-demo.md) are fictional.
 
 ## Get started
 
@@ -21,7 +21,7 @@ Open your model directory and enter `$probe` in Codex or `/probe` in Claude Code
 <details>
 <summary>Manual installation and reproducible versions</summary>
 
-For a reproducible installation, add `Use release v0.4.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, add `Use release v0.4.1.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 **Manual installation in Codex**
 
