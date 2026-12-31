@@ -40,6 +40,7 @@ class Entry:
     source: str
     rank: int = 0
     impact: str = ""
+    effort: str = ""
 
 
 @dataclass
@@ -144,6 +145,7 @@ def parse(text, profiles=None):
                 raise ValueError(f"Give proposal {ident} a positive integer rank at line {n}.")
             entry.rank = int(rank)
             entry.impact = r.get("expected impact", "")
+            entry.effort = r.get("effort", "")
         table = {"inventory": inventory, "experiment history": history, "branch index": index}[section]
         if ident in table:
             raise ValueError(f"Duplicate {section} ID {ident} at line {n}")
@@ -160,6 +162,7 @@ def parse(text, profiles=None):
         if ident in index and ident in inventory and item.status.lower() == "proposed":
             item.rank = inventory[ident].rank
             item.impact = inventory[ident].impact
+            item.effort = inventory[ident].effort
         if ident in history:
             previous = history[ident]
             item.reason = item.reason or previous.reason
@@ -271,7 +274,8 @@ def record(item, shared="", profiles=None):
         commit = f'<code>{escape(item.commit)}</code>' if item.commit else ""
         return f'<li><div class="record">{row}{commit}</div></li>'
     reason = escape(item.reason or "No reason recorded in the log.")
-    impact = f'<p>Expected impact · {escape(item.impact)}</p>' if item.impact else ""
+    impact = "".join(f"<p>{label} · {escape(value)}</p>" for label, value in
+                     (("Expected impact", item.impact), ("Effort", item.effort)) if value)
     return (f'<li><details class="trial"><summary class="record">{row}</summary>'
             f'<div class="result"><p>{reason}</p>{impact}</div></details></li>')
 

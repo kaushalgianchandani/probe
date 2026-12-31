@@ -62,7 +62,7 @@ Append `verbose` for step-by-step reporting or `quiet` for final results only.
 
 ## How it works
 
-PROBE follows calls from model components down to individual operations and checks the paths against the source. It ranks potential changes by likely time saved, risk and effort.
+PROBE follows calls from model components down to individual operations and checks the paths against the source. It compares likely wall time saved with the effort to implement and verify each change.
 
 ![The highlighted path leads from the climate model through ocean and horizontal dynamics to geometry reconstruction.](assets/profiling-tree.svg)
 
@@ -72,16 +72,26 @@ In optimize mode, PROBE tests each change separately, checks scientific consiste
 
 ### How does PROBE decide where to look next?
 
-Three established concepts guide the [optimization workflow](SKILL.md#1-profile).
+[Best-first search](https://en.wikipedia.org/wiki/Best-first_search) guides the [optimization workflow](SKILL.md#1-profile). After each test, the agent compares promising branches across the whole tree. A result in the ocean can move the atmosphere to the top of the list.
+
+```mermaid
+flowchart LR
+    A["Explore a branch"] --> B["Estimate wall time saved"]
+    B --> C["Rank by savings and effort"]
+    C --> D["Test and verify"]
+    D -->|"Update the profile and reconsider all branches"| A
+```
 
 - [Amdahl’s law](https://en.wikipedia.org/wiki/Amdahl%27s_law) helps estimate the overall benefit of speeding up one calculation.
 - [Critical path analysis](https://en.wikipedia.org/wiki/Critical_path_method) identifies which tasks determine when the model can advance.
-- [Best-first search](https://en.wikipedia.org/wiki/Best-first_search) guides which branch to explore next as measurements come in.
+- [Pareto dominance](https://en.wikipedia.org/wiki/Pareto_efficiency) gives priority to a change that saves more time for the same or less effort, or saves the same time for less effort.
 
 <details>
-<summary>Worked example — How the bottleneck shifts between ocean and atmosphere</summary>
+<summary>Worked example — Choosing what to optimize next</summary>
 
 Suppose the ocean and atmosphere run in parallel for 60 and 40 seconds before exchanging data. Cutting ocean time by 25 seconds saves **20 seconds** overall. The ocean now waits five seconds for the atmosphere, so PROBE would investigate the atmosphere next.
+
+In a separate example, three changes could save 28, 65 and 18 seconds per model day. The 28-second and 18-second changes both take low effort, so the larger saving takes priority. The 65-second change takes medium effort. PROBE considers it alongside the 28-second change because each has an advantage.
 
 </details>
 

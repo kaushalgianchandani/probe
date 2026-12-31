@@ -31,14 +31,14 @@ The ocean takes 60 s of a 100 s model day on 16 ranks. Start with repeated geome
 
 ## Inventory
 
-| Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | O4 | Performance | Geometry | Reuse unchanged layer thickness | Unknown | Proposed | Ocean > Horizontal dynamics > Geometry reconstruction | layer_thickness · ocean/geometry.f90 | The largest measured ocean subtask repeats this calculation. Check for moving interfaces before timing reuse. |
-| 2 | O5 | Performance | Mixing | Check for temporary arrays | Unknown | Proposed | Ocean > Vertical mixing | mix_column · ocean/mixing.f90 | Check the compiler report first. Mixing occupies a smaller share and copies may already be eliminated. |
-| | A3 | Performance | Radiation | Reuse optical depths | Fewer column calculations | Open | Atmosphere > Radiation | optical_depth · atmosphere/radiation.f90 | The clear-sky test passed. Cloudy columns still need verification. |
-| | O3 | Numerical | Transport | Check tracer flux at tile edges | Confirm mass conservation | Open | Ocean > Tracer transport | advect_tracer · ocean/transport.f90 | The serial budget closed. The parallel test still needs to run. |
-| | L1 | Performance | Land | Profile soil heat flux | Unknown | Uninvestigated | Land > Soil thermodynamics | soil_heat · land/surface.f90 | The first profile only measured the total land cost. |
-| | I1 | Performance | Ice | Profile ice dynamics | Unknown | Closed | Sea ice · Closed by user | ice_step · ice/dynamics.f90 | The user excluded sea ice from this campaign. |
+| Rank | ID | Kind | Target | Proposed test | Expected impact | Effort | Status | Branch | Source | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | O4 | Performance | Geometry | Reuse unchanged layer thickness | Unknown | Medium | Proposed | Ocean > Horizontal dynamics > Geometry reconstruction | layer_thickness · ocean/geometry.f90 | First check how often this 20 s calculation repeats with unchanged inputs. Reuse would need regression tests for moving interfaces. |
+| 2 | O5 | Performance | Mixing | Check for temporary arrays | Unknown | Low | Proposed | Ocean > Vertical mixing | mix_column · ocean/mixing.f90 | A compiler report can identify copies cheaply. The 6 s mixing total limits possible savings. Neither proposal has a measured saving yet. |
+| | A3 | Performance | Radiation | Reuse optical depths | Fewer column calculations | | Open | Atmosphere > Radiation | optical_depth · atmosphere/radiation.f90 | The clear-sky test passed. Cloudy columns still need verification. |
+| | O3 | Numerical | Transport | Check tracer flux at tile edges | Confirm mass conservation | | Open | Ocean > Tracer transport | advect_tracer · ocean/transport.f90 | The serial budget closed. The parallel test still needs to run. |
+| | L1 | Performance | Land | Profile soil heat flux | Unknown | | Uninvestigated | Land > Soil thermodynamics | soil_heat · land/surface.f90 | The first profile only measured the total land cost. |
+| | I1 | Performance | Ice | Profile ice dynamics | Unknown | | Closed | Sea ice · Closed by user | ice_step · ice/dynamics.f90 | The user excluded sea ice from this campaign. |
 
 ## Experiment history
 

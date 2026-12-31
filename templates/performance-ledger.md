@@ -36,10 +36,10 @@ Example climate model · 2 Proposed · 2 Open
 
 ## Inventory
 
-| Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
-|---|---|---|---|---|---|---|---|---|---|
+| Rank | ID | Kind | Target | Proposed test | Expected impact | Effort | Status | Branch | Source | Reason |
+|---|---|---|---|---|---|---|---|---|---|---|
 
-Use Performance or Numerical for Kind. Use Proposed for an eligible, untested idea. Give each proposal a distinct positive integer rank in the current inventory. Record the target profile under Current decision. Explain the priority in Reason and name the next check in Proposed test. Use Open for decisions awaiting review. Use Uninvestigated for a known routine with no specific proposal. Use Staged for prepared runs, Queued after submission and Active while running. Closed ends an investigation. Recorded preserves evidence without a decision. Use one current label per entry. Replace progress with a decision when one is made. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+Use Performance or Numerical for Kind. For proposals, enter estimated wall time saved per target interval or Unknown. Use Low, Medium, High or Unknown for Effort. Explain the costliest requirement and the [ranking](../SKILL.md#2-rank) in Reason. Use Proposed for an eligible, untested idea. Give each proposal a distinct positive integer rank in the current inventory. Record the target profile under Current decision. Name the next check in Proposed test. Use Open for decisions awaiting review. Use Uninvestigated for a known routine with no specific proposal. Use Staged for prepared runs, Queued after submission and Active while running. Closed ends an investigation. Recorded preserves evidence without a decision. Use one current label per entry. Replace progress with a decision when one is made. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
 ## Runtime profiles
 
