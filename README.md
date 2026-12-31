@@ -4,15 +4,9 @@
 
 PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, test whether faster code preserves the science and track what you’ve already tried.
 
-[**Latest release · v0.3.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.3.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[**Latest release · v0.4.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.4.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
-**On main** · Explore branch timings, ranked proposals and open decisions in one interactive tree. Generate the [fictional example](examples/PROBE-demo.md) from the repository root and open `examples/PROBE-demo.html` in a browser.
-
-```sh
-python3 scripts/visualize.py examples/PROBE-demo.md
-```
-
-[Download the earlier v0.3.0 demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.3.0/PROBE-demo.html) to explore decision history without the new views.
+**New in v0.4.0** · [Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.0/PROBE-demo.html) and open it in a browser. Switch profiles to compare branch timings, then select **Proposed** to explore ranked ideas. The [example data](examples/PROBE-demo.md) are fictional.
 
 ## Get started
 
@@ -27,7 +21,7 @@ Open your model directory and enter `$probe` in Codex or `/probe` in Claude Code
 <details>
 <summary>Manual installation and reproducible versions</summary>
 
-For a reproducible installation, specify a release. The new views currently require `main`. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, add `Use release v0.4.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 **Manual installation in Codex**
 
@@ -38,6 +32,8 @@ git clone https://github.com/kaushalgianchandani/probe.git ~/.agents/skills/prob
 ```
 
 To update a clean checkout on `main`, run `git -C ~/.agents/skills/probe pull --ff-only`.
+
+To rebuild the demo, run `python3 scripts/visualize.py examples/PROBE-demo.md` from the repository root and open `examples/PROBE-demo.html`.
 
 </details>
 
