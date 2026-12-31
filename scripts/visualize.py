@@ -2,7 +2,9 @@
 """Render an offline snapshot of a PROBE performance ledger. Python 3.9+."""
 
 import argparse
-from dataclasses import dataclass
+from collections import Counter
+from dataclasses import dataclass, field
+from math import isfinite
 from html import escape
 from pathlib import Path
 import re
@@ -24,14 +26,47 @@ class Entry:
     line: int
     commit: str
     source: str
+    rank: int = 0
+    impact: str = ""
+
+
+@dataclass
+class Profile:
+    total: float
+    interval: str
+    context: str
+    times: dict = field(default_factory=dict)
+
+
+def read_time(profiles, row, line):
+    name = row.get("profile", "")
+    try:
+        seconds = float(row["seconds"])
+        if not name or not isfinite(seconds) or seconds < 0:
+            raise ValueError
+        if "branch" in row:
+            path = row["branch"]
+            profile = profiles[name]
+            if not path or path in profile.times or seconds > profile.total:
+                raise ValueError
+            profile.times[path] = seconds
+        else:
+            if not seconds or name in profiles or not row["interval"]:
+                raise ValueError
+            profiles[name] = Profile(seconds, row["interval"], row.get("context", ""))
+    except (KeyError, ValueError):
+        raise ValueError(f"Check the profile, branch and seconds at line {line}. "
+                         "Give each total first and use the same interval for its branches.") from None
 
 
 def cells(line):
     return [s.replace(r"\|", "|").strip() for s in re.split(r"(?<!\\)\|", line.strip("|"))]
 
 
-def parse(text):
+def parse(text, profiles=None):
     """Read only the named ledger tables. Never execute or embed Markdown as HTML."""
+    if profiles is None:
+        profiles = {}
     title = "Climate model"
     anchors, inventory, history, index = {}, {}, {}, {}
     destinations = {}
@@ -54,19 +89,23 @@ def parse(text):
                 section = heading.lower()
                 branch = ""
             elif section == "branch index" and line.startswith("### "):
-                branch = re.sub(r" · \d+ Open$", "", re.sub(r"^\d+\. ", "", heading))
-        if not line.startswith("|") or section not in {"inventory", "experiment history", "branch index"}:
+                branch = re.sub(r"(?: · \d+ (?:Open|Proposed))+$", "", re.sub(r"^\d+\. ", "", heading))
+        if not line.startswith("|") or section not in {"inventory", "experiment history", "branch index", "runtime profiles"}:
             columns = []
             continue
         row = cells(line)
         if not columns:
             columns = [s.lower() for s in row]
             continue
-        if "id" not in columns or all(re.fullmatch(r":?-+:?", s) for s in row):
+        timing = section == "runtime profiles"
+        if ("profile" if timing else "id") not in columns or all(re.fullmatch(r":?-+:?", s) for s in row):
             continue
         if len(row) != len(columns):
             raise ValueError(f"Check the table at line {n}. Escape literal pipes with a backslash.")
         r = dict(zip(columns, row))
+        if timing:
+            read_time(profiles, r, n)
+            continue
         ident = LINK.sub(r"\1", r["id"]).strip("`*")
         if not ident:
             raise ValueError(f"Missing ID at line {n}")
@@ -81,6 +120,12 @@ def parse(text):
             commit = re.search(r"(?<=`)[0-9a-f]{7,40}(?=`)", r.get("evidence", ""))
         entry = Entry(ident, category, status.strip("*"), operation, reason, n,
                       commit[0][:12] if commit else "", r.get("source", "").strip("`"))
+        if entry.status.lower() == "proposed" and section == "inventory" and "rank" in r:
+            rank = r.get("rank", "").strip("*")
+            if not re.fullmatch(r"[1-9][0-9]*", rank):
+                raise ValueError(f"Give proposal {ident} a positive integer rank at line {n}.")
+            entry.rank = int(rank)
+            entry.impact = r.get("expected impact", "")
         table = {"inventory": inventory, "experiment history": history, "branch index": index}[section]
         if ident in table:
             raise ValueError(f"Duplicate {section} ID {ident} at line {n}")
@@ -94,6 +139,9 @@ def parse(text):
     entries = {**index, **inventory, **history}
     for ident in entries:
         item = index.get(ident) or inventory.get(ident) or history[ident]
+        if ident in index and ident in inventory and item.status.lower() == "proposed":
+            item.rank = inventory[ident].rank
+            item.impact = inventory[ident].impact
         if ident in history:
             previous = history[ident]
             item.reason = item.reason or previous.reason
@@ -104,79 +152,169 @@ def parse(text):
         if dest and (dest != "experiment-history" or ident not in history):
             item.line = anchors.get(dest, item.line)
         entries[ident] = item
-    if not entries:
+    if not entries and not profiles:
         raise ValueError("No ledger entries found. Use the inventory or history table in the PROBE template.")
+    ranks = [item.rank for item in entries.values() if item.rank]
+    if len(ranks) != len(set(ranks)):
+        raise ValueError("Use a distinct rank for each proposal.")
     return title, list(entries.values())
 
 
-def paths(entries):
-    root = {}
+CLOSED = " · Closed by user"
+
+
+def paths(entries, profiles):
+    root, closed = {}, set()
+
+    def add(path):
+        node, names = root, []
+        for name in path.split(" > "):
+            restricted = name.lower().endswith(CLOSED.lower())
+            names.append(name[:-len(CLOSED)] if restricted else name)
+            if restricted:
+                closed.add(" > ".join(names))
+            node = node.setdefault(names[-1], {})
+        return node, " > ".join(names)
+
     for item in entries:
-        node = root
-        for name in item.branch.split(" > "):
-            node = node.setdefault(name, {})
+        node, item.branch = add(item.branch)
         node.setdefault(None, []).append(item)
-    return root
+    for profile in profiles.values():
+        for path in profile.times:
+            if add(path)[1] != path:
+                raise ValueError("Use plain branch names without status labels in runtime profiles.")
+    for item in entries:
+        if item.status.lower() == "proposed" and any(item.branch == p or item.branch.startswith(p + " > ") for p in closed):
+            raise ValueError(f"Defer proposal {item.id} under the user-closed branch.")
+    if not root:
+        raise ValueError("Add branch measurements or an inventory to the log.")
+    return root, closed
+
+
+def duration(seconds):
+    if seconds < 60:
+        return f"{seconds:.3g} s" if seconds < 1 else f"{seconds:.2f} s"
+    minutes, seconds = divmod(round(seconds), 60)
+    return f"{minutes:02}:{seconds:02}"
+
+
+def timers(profiles, path):
+    result = []
+    for i, profile in enumerate(profiles.values()):
+        seconds = profile.times.get(path)
+        if seconds is None:
+            continue
+        share = seconds / profile.total * 100
+        result.append(f'<span class="timer timing p{i}" title="{seconds:g} seconds">'
+                      f'<i aria-hidden="true"><b style="width:{share:.4f}%"></b></i>'
+                      f'<strong>{duration(seconds)}</strong><span>({share:.1f}%)</span></span>')
+    return "".join(result)
+
+
+def choices(name, labels):
+    if len(labels) < 2:
+        return ""
+    controls = "".join(
+        f'<label><input type="radio" name="{name}" id="{name}{i}"{" checked" if i == 0 else ""}>'
+        f'<span>{escape(label)}</span></label>' for i, label in enumerate(labels))
+    return f'<fieldset class="theme" aria-label="{name}">{controls}</fieldset>'
+
+
+def profile_panel(profiles):
+    if not profiles:
+        return "", ""
+    cards, css = [], []
+    for i, (name, profile) in enumerate(profiles.items()):
+        cards.append(f'<div class="profile timing p{i}"><div class="speed">'
+                     f'<strong>{duration(profile.total)}</strong>{escape(profile.interval)}</div>'
+                     f'<div><strong>{escape(name)}</strong><p>{escape(profile.context)}</p></div></div>')
+        css.append(f'body:has(#profile{i}:checked) .timing:not(.p{i}){{display:none}}')
+    return (f'<section class="panel">{"".join(cards)}{choices("profile", profiles)}</section>'
+            '<p class="help">Shares use the selected total. Times of a minute or more use mm:ss. '
+            'Timers can overlap. A blank means no separate measurement.</p>', "".join(css))
 
 
 def link(item):
     return f'<a class="trialid" href="#L{item.line}">{escape(item.id)}</a>'
 
 
-def explanation(item):
-    return escape(item.reason or "No reason recorded in the log.")
-
-
-def record(item, shared):
+def record(item, shared="", profiles=None):
     state = item.status.lower()
-    color = state if state in ("open", "accepted") else ""
+    color = state if state in ("open", "accepted", "proposed") else ""
     source = ""
     if item.source and not shared:
         source = f'<small class="location">{escape(item.source)}</small>'
-    row = (f'{link(item)}<span class="{color}">{escape(item.status)}</span>'
-           f'<span>{escape(item.operation)}{source}</span>')
+    rank = f'<b class="rank" aria-label="Priority {item.rank}">#{item.rank}</b> ' if item.rank else ""
+    label = escape(item.branch.replace(" > ", " › ")) if profiles is not None else escape(item.status)
+    clock = timers(profiles, item.branch) if profiles else ""
+    row = (f'{link(item)}<span class="{color}">{rank}{label}</span>'
+           f'<span>{escape(item.operation)}{source}</span>{clock}')
     if state == "accepted":
         commit = f'<code>{escape(item.commit)}</code>' if item.commit else ""
         return f'<li><div class="record">{row}{commit}</div></li>'
+    reason = escape(item.reason or "No reason recorded in the log.")
+    impact = f'<p>Expected impact · {escape(item.impact)}</p>' if item.impact else ""
     return (f'<li><details class="trial"><summary class="record">{row}</summary>'
-            f'<div class="result"><p>{explanation(item)}</p></div></details></li>')
+            f'<div class="result"><p>{reason}</p>{impact}</div></details></li>')
 
 
-def tree(nodes):
-    body, total, pending = [], 0, 0
+def tree(nodes, profiles, closed, parent=""):
+    body, counts = [], Counter()
     sources = {x.source for x in nodes.get(None, [])}
     shared = sources.pop() if len(sources) == 1 and len(nodes) == 1 else ""
     for name, child in nodes.items():
         if name is None:
-            body.append("<ul>" + "".join(record(x, shared) for x in child) + "</ul>")
-            total += len(child)
-            pending += sum(x.status.lower() == "open" for x in child)
+            counts.update(x.status.lower() for x in child)
+            items = sorted(child, key=lambda x: x.rank or float("inf"))
+            body.append("<ul>" + "".join(record(x, shared) for x in items) + "</ul>")
             continue
-        content, count, unresolved, source = tree(child)
+        path = f"{parent} > {name}" if parent else name
+        content, sub, source = tree(child, profiles, closed, path)
+        counts.update(sub)
         ref = f' <code>{escape(source)}</code>' if source else ""
-        total += count
-        pending += unresolved
-        badge = f'<small class="badge">{unresolved} Open</small>' if unresolved else ""
-        body.append(f'<details><summary class="branch"><span>{escape(name)}{ref}</span>{badge}'
-                    f'<span class="count">{count}</span></summary>{content}</details>')
-    return "".join(body), total, pending, shared
+        badges = ""
+        if path in closed:
+            badges += '<small class="user-closed">Closed by user</small>'
+        if sub["proposed"]:
+            badges += f'<small class="proposed">{sub["proposed"]} Proposed</small>'
+        if sub["open"]:
+            badges += f'<small class="badge">{sub["open"]} Open</small>'
+        count = f'<span class="count">{sum(sub.values())}</span>' if sub else ""
+        label = (f'<span class="label"><strong>{escape(name)}</strong>{ref}{count}{badges}</span>'
+                 f'{timers(profiles, path)}')
+        if content:
+            opened = " open" if not parent and path not in closed and len(nodes) == 1 else ""
+            body.append(f'<details{opened}><summary class="branch">{label}</summary>{content}</details>')
+        else:
+            body.append(f'<div class="branch leaf">{label}</div>')
+    return "".join(body), counts, shared
 
 
 def render(text):
-    title, rows = parse(text)
-    content, total, pending, _ = tree(paths(rows))
-    reviews = []
-    for item in rows:
-        if item.status.lower() == "open":
-            reviews.append(f'<article><h3>{link(item)}{escape(item.operation)}</h3>'
-                           f'<p>{explanation(item)}</p></article>')
+    profiles = {}
+    title, rows = parse(text, profiles)
+    nodes, closed = paths(rows, profiles)
+    content, counts, _ = tree(nodes, profiles, closed)
+    panel, css = profile_panel(profiles)
+    labels, lists = ["All entries"], []
+    for status, heading in (("proposed", "Proposed investigations"), ("open", "Open decisions")):
+        if not counts[status]:
+            continue
+        labels.append(f"{counts[status]} {status.title()}")
+        items = sorted((x for x in rows if x.status.lower() == status), key=lambda x: x.rank or float("inf"))
+        note = ""
+        if profiles:
+            note = '<p class="help">Branch runtime (% of total) · Switching profiles changes timings only. Savings require a comparison.</p>'
+        lists.append(f'<section class="selection v{len(lists)+1}"><h3>{heading}</h3>{note}<ul>'
+                     + "".join(record(x, profiles=profiles) for x in items) + "</ul></section>")
     log = "\n".join(f'<span id="L{i}">{i:4}  {escape(line)}</span>' for i, line in enumerate(text.splitlines(), 1))
     page = Template((ROOT / "templates/history.html").read_text(encoding="utf-8"))
     commits = {x.commit for x in rows if x.status.lower() == "accepted" and x.commit}
     return page.substitute(title=escape(title), icon=(ROOT / "assets/probe-icon.svg").read_text(),
-                           total=total, pending=pending, commits=len(commits),
-                           reviews="".join(reviews) or "<p>No decisions await review.</p>",
-                           tree=content, log=log)
+                           total=len(rows), pending=counts["open"], commits=len(commits),
+                           proposed=counts["proposed"], profiles=panel, profile_css=css,
+                           filters=choices("view", labels), selections="".join(lists),
+                           runtime="Runtime (% of total)" if profiles else "", tree=content, log=log)
 
 
 def main():

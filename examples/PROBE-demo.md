@@ -1,14 +1,44 @@
 # Example climate model
 
-All names, files, timings and commits in this demonstration are fictional.
+This fictional session illustrates how a profile guides the next investigation. All timings, files and revisions are invented.
+
+## Current decision
+
+The ocean takes 60 s of a 100 s model day on 16 ranks. Start with repeated geometry calculations in horizontal dynamics. Check that layer boundaries stay fixed before reusing any result. The four-rank run used a different revision and covers one step.
+
+## Runtime profiles
+
+| Profile | Interval | Seconds | Context |
+|---|---|---|---|
+| Coupled | per model day | 100 | Current · abc1234 · 16 MPI ranks · mean rank times |
+| Local | per step | 2 | Historical · bcd2345 · 4 MPI ranks · mean rank times |
+
+| Profile | Branch | Seconds |
+|---|---|---|
+| Coupled | Ocean | 60 |
+| Coupled | Ocean > Horizontal dynamics | 35 |
+| Coupled | Ocean > Horizontal dynamics > Geometry reconstruction | 20 |
+| Coupled | Ocean > Tracer transport | 14 |
+| Coupled | Ocean > Vertical mixing | 6 |
+| Coupled | Atmosphere | 32 |
+| Coupled | Atmosphere > Radiation | 11 |
+| Coupled | Land | 5 |
+| Coupled | Sea ice | 3 |
+| Local | Ocean | 1.3 |
+| Local | Ocean > Horizontal dynamics | 0.84 |
+| Local | Ocean > Horizontal dynamics > Geometry reconstruction | 0.44 |
+| Local | Atmosphere | 0.55 |
 
 ## Inventory
 
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | A3 | Performance | Radiation | Reuse optical depths | Fewer column calculations | Open | Atmosphere > Radiation | optical_depth · atmosphere/radiation.f90 | The clear-sky test passed. Cloudy columns still need verification. |
-| 2 | O3 | Numerical | Transport | Check tracer flux at tile edges | Confirm mass conservation | Open | Ocean > Tracer transport | advect_tracer · ocean/transport.f90 | The serial budget closed. The parallel test still needs to run. |
-| 3 | L1 | Performance | Land | Profile soil heat flux | Unknown | Uninvestigated | Land > Soil | soil_heat · land/surface.f90 | The first profile only measured the total land cost. |
+| 1 | O4 | Performance | Geometry | Reuse unchanged layer thickness | Unknown | Proposed | Ocean > Horizontal dynamics > Geometry reconstruction | layer_thickness · ocean/geometry.f90 | The largest measured ocean subtask repeats this calculation. Check for moving interfaces before timing reuse. |
+| 2 | O5 | Performance | Mixing | Check for temporary arrays | Unknown | Proposed | Ocean > Vertical mixing | mix_column · ocean/mixing.f90 | Check the compiler report first. Mixing occupies a smaller share and copies may already be eliminated. |
+| | A3 | Performance | Radiation | Reuse optical depths | Fewer column calculations | Open | Atmosphere > Radiation | optical_depth · atmosphere/radiation.f90 | The clear-sky test passed. Cloudy columns still need verification. |
+| | O3 | Numerical | Transport | Check tracer flux at tile edges | Confirm mass conservation | Open | Ocean > Tracer transport | advect_tracer · ocean/transport.f90 | The serial budget closed. The parallel test still needs to run. |
+| | L1 | Performance | Land | Profile soil heat flux | Unknown | Uninvestigated | Land > Soil thermodynamics | soil_heat · land/surface.f90 | The first profile only measured the total land cost. |
+| | I1 | Performance | Ice | Profile ice dynamics | Unknown | Closed | Sea ice · Closed by user | ice_step · ice/dynamics.f90 | The user excluded sea ice from this campaign. |
 
 ## Experiment history
 

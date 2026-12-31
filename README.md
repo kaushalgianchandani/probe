@@ -4,9 +4,15 @@
 
 PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, test whether faster code preserves the science and track what you’ve already tried.
 
-[**v0.3.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.3.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[**Latest release · v0.3.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.3.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
-**New in v0.3.0** · [Download the interactive example](https://github.com/kaushalgianchandani/probe/releases/download/v0.3.0/PROBE-demo.html) and open it in a browser. Expand a branch to see what was tried and why. The [example data](examples/PROBE-demo.md) are fictional.
+**On main** · Explore branch timings, ranked proposals and open decisions in one interactive tree. Generate the [fictional example](examples/PROBE-demo.md) from the repository root and open `examples/PROBE-demo.html` in a browser.
+
+```sh
+python3 scripts/visualize.py examples/PROBE-demo.md
+```
+
+[Download the earlier v0.3.0 demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.3.0/PROBE-demo.html) to explore decision history without the new views.
 
 ## Get started
 
@@ -21,7 +27,7 @@ Open your model directory and enter `$probe` in Codex or `/probe` in Claude Code
 <details>
 <summary>Manual installation and reproducible versions</summary>
 
-For a reproducible installation, add `Use release v0.3.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, specify a release. The new views currently require `main`. See the [installation guide for agents](INSTALL.md).
 
 **Manual installation in Codex**
 
@@ -43,7 +49,7 @@ To update a clean checkout on `main`, run `git -C ~/.agents/skills/probe pull --
 | `$probe optimize` | Implement and benchmark improvements. |
 | `$probe verify` | Check a numerical property or investigate a suspected error. |
 | `$probe history` | Review past experiments. |
-| `$probe visualize` | Build an interactive tree from your existing log. |
+| `$probe visualize` | Show recorded timings, priorities and decisions from your log. |
 | `$probe review` | Evaluate existing evidence. |
 | `$probe resume` | Continue a saved investigation. |
 | `$probe contribute` | Draft a contribution for your review. |
@@ -60,7 +66,7 @@ Append `verbose` for step-by-step reporting or `quiet` for final results only.
 
 ## How it works
 
-PROBE traces runtime from model components down to individual operations. It ranks potential changes by likely time saved, risk and effort.
+PROBE follows calls from model components down to individual operations and checks the paths against the source. It ranks potential changes by likely time saved, risk and effort.
 
 ![The highlighted path leads from the climate model through ocean and horizontal dynamics to geometry reconstruction.](assets/profiling-tree.svg)
 
@@ -85,29 +91,34 @@ Suppose the ocean and atmosphere run in parallel for 60 and 40 seconds before ex
 
 ## What to expect
 
-An illustrative optimization session might look like this.
+The [example session](examples/PROBE-demo.md) ranks two untested ideas in the ocean branch. The ocean takes 60 of the 100 seconds per model day. Geometry reconstruction accounts for 20 seconds of that total.
 
 ```text
-PROBE [3/5] Optimize
-Target     Ocean dynamics
-
- ID   Candidate                      Status
- A1   Reuse existing calculations    ✓ Retained
- A2   Remove a temporary array       × Rejected
- A3   Check repeated halo exchanges  ● Active
- A4   Improve solver initialization  ○ Queued
+PROBE [2/5] Rank
+Example climate model                       Runtime (% of total)
+└── Ocean                                         01:00 (60.0%)
+    ├── Horizontal dynamics                     35.00 s (35.0%)
+    │   └── Geometry reconstruction             20.00 s (20.0%)
+    │       └── #1  O4  Reuse unchanged layer thickness
+    ├── Vertical mixing                          6.00 s  (6.0%)
+    │   └── #2  O5  Check for temporary arrays
+    └── Tracer transport · 1 Open               14.00 s (14.0%)
 ```
+
+The first check is whether the layer boundaries move between calls. A benchmark will tell you how much of those 20 seconds you can save.
 
 **PROBE remembers what you’ve tried.** It uses `PROBE_LOG.md` in your model directory to resume across sessions, including failed and inconclusive experiments. Only authorized optimization or verification runs update the log.
 
-When an authorized campaign pauses or ends with an updated log, your agent also generates `PROBE_LOG.html` locally with Python 3.9+. Select a trial to reveal its rationale or follow the underlined ID to the evidence. The HTML contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
+When an authorized campaign pauses or ends with an updated log, your agent also generates `PROBE_LOG.html` locally with Python 3.9+. Choose **Proposed** for ranked ideas or **Open** for decisions awaiting review. Expand a row for its rationale or follow the underlined ID to the evidence. Switching profiles updates timings while keeping priorities fixed.
+
+The PROBE logo links to GitHub. The offline HTML contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
 
 Steer the search in plain language. Try “Focus on the ocean and defer tracer transport until restart checks pass.”
 
 <details>
 <summary><strong>What does PROBE record?</strong></summary>
 
-- The current decision, [profiling tree](templates/performance-ledger.md#profiling-tree) and pending tests
+- The current decision, [profiling tree](templates/performance-ledger.md#profiling-tree), [measured profiles](templates/performance-ledger.md#runtime-profiles) and pending tests
 - Baseline configuration, experiment history and [campaign milestones](templates/performance-ledger.md#campaign-milestones)
 - Paired timings, variability and time saved
 - Scientific checks, numerical discrepancies and maintenance trade-offs

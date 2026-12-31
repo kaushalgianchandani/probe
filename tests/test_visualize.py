@@ -12,15 +12,70 @@ DEMO = (ROOT / 'examples/PROBE-demo.md').read_text(encoding='utf-8')
 
 class HistoryTests(unittest.TestCase):
     def test_example(self):
-        page = render(DEMO).split('<aside>')[0]
-        self.assertEqual(page.count('class="record"'), 7)
-        self.assertEqual(page.count('class="trial"'), 6)
+        page = render(DEMO).split('<section class="selection')[0]
+        self.assertEqual(page.count('class="record"'), 10)
+        self.assertEqual(page.count('class="trial"'), 9)
         self.assertEqual(page.count('class="badge">1 Open'), 4)
         self.assertIn('<dt>Open</dt><dd>2</dd>', page)
         self.assertIn('<code>abc1234</code>', page)
         self.assertEqual(page.count('atmosphere/radiation.f90'), 1)
         self.assertIn('ocean/communication.f90', page)
         self.assertNotIn('<script', page)
+
+    def test_profile_and_priority_views(self):
+        tree, proposed, decisions = render(DEMO).split('<section class="selection')
+        self.assertIn('class="user-closed">Closed by user', tree)
+        self.assertIn('class="proposed">2 Proposed', tree)
+        self.assertIn('01:00</strong><span>(60.0%)', tree)
+        self.assertIn('0.44 s</strong><span>(22.0%)', tree)
+        self.assertIn('Runtime (% of total)', tree)
+        self.assertIn('Branch runtime (% of total)', proposed)
+        self.assertIn('Ocean › Horizontal dynamics › Geometry reconstruction', proposed)
+        self.assertIn('>O3</a>', decisions)
+        self.assertNotIn('>O3</a>', proposed)
+        swapped = DEMO.replace('1 | O4', '3 | O4')
+        ranked = render(swapped).split('<section class="selection')[1]
+        self.assertLess(ranked.index('>O5</a>'), ranked.index('>O4</a>'))
+
+    def test_invalid_profile_or_priority(self):
+        for bad in ('NaN', 'inf', '-1', '101', 'bad'):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                render(DEMO.replace('Ocean | 60 |', f'Ocean | {bad} |'))
+        for bad in (DEMO.replace('1 | O4', '2 | O4'),
+                    DEMO.replace('| Coupled | per model day | 100', '| Coupled | per model day | 0'),
+                    DEMO.replace('| Local | Ocean |', '| Unknown | Ocean |'),
+                    DEMO.replace('Ocean > Vertical mixing | mix_column', 'Sea ice > Mixing | mix_column')):
+            with self.assertRaises(ValueError):
+                render(bad)
+
+    def test_offline_brand(self):
+        page = render(DEMO)
+        brand = page.split('<div class="brand">')[1].split('</a>')[0]
+        self.assertIn('href="https://github.com/kaushalgianchandani/probe"', brand)
+        self.assertIn('rel="noopener noreferrer"', brand)
+        self.assertIn('<svg', brand)
+        self.assertIn('<strong>PROBE</strong>', brand)
+        self.assertNotIn('<script', page)
+        self.assertNotIn('src="https:', page)
+
+    def test_no_profile_or_proposals(self):
+        page = render("""# Ocean
+## Inventory
+| ID | Status | Branch |
+|---|---|---|
+| X | Open | Transport |
+""")
+        self.assertNotIn('Runtime (% of total)', page)
+        self.assertNotIn('Proposed investigations', page)
+        self.assertIn('Open decisions', page)
+        self.assertIn('id="view1"', page)
+
+    def test_readme_matches_example(self):
+        example = (ROOT / "README.md").read_text(encoding="utf-8").split("PROBE [2/5] Rank")[1].split("```")[0]
+        _, items = parse(DEMO)
+        for item in items:
+            if item.rank:
+                self.assertIn(f'#{item.rank} {item.id} {item.operation}', ' '.join(example.split()))
 
     def test_inline_reasons_and_links(self):
         page = render(DEMO).split('<aside>')[0]
@@ -50,7 +105,7 @@ class HistoryTests(unittest.TestCase):
     def test_shared_id(self):
         text = DEMO.replace('| O1 |', '| O3 |')
         _, rows = parse(text)
-        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(rows), 9)
         target = next(x for x in rows if x.id == 'O3')
         self.assertEqual(target.status, 'Open')
         self.assertIn('Five pairs', text.splitlines()[target.line - 1])

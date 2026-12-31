@@ -8,28 +8,30 @@ Replace the title with the model name. Keep this file at `<model-root>/PROBE_LOG
 - **Decision** — What the evidence supports and what remains uncertain
 - **Next test** — ID, command, stopping criterion and any blocker. Include a job or session ID for a running test.
 
-[Profiling tree](#profiling-tree) · [Inventory](#inventory) · [Campaigns](#campaigns) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
+[Profiling tree](#profiling-tree) · [Inventory](#inventory) · [Runtime profiles](#runtime-profiles) · [Campaigns](#campaigns) · [History](#experiment-history) · [Baselines](#baselines) · [Evidence](#evidence)
 
 ## Profiling tree
 
 Start with the model name and label the scope. Give the profiling revision, interval and units once. Mark overlapping costs and stale measurements. Keep recorded branches and include known uninvestigated routines unless the user requests a narrower view. Give a reason for closing work and a condition for resuming deferred work.
 
-Show **N Open** beside each branch and ancestor with unresolved decisions. Count distinct inventory IDs marked Open in that subtree, including hidden entries. Count a shared ID once per ancestor. Keep active, deferred and uninvestigated work separate. Omit zero counts.
+Show **N Proposed** and **N Open** beside each branch and ancestor. Count distinct inventory IDs with each status in that subtree, including hidden entries. Count a shared ID once per ancestor. Keep active, deferred and uninvestigated work separate. Omit zero counts.
 
 Show up to three relevant trials per branch. Use +N for remaining entries and point to the corresponding history. Include short commit hashes for adopted changes when available. Replace this example with the actual tree.
 
 ```text
-Climate model · 2 Open
+Example climate model · 2 Proposed · 2 Open
+├── Ocean · 2 Proposed · 1 Open
+│   ├── Horizontal dynamics · 1 Proposed
+│   │   └── Geometry reconstruction · 1 Proposed
+│   │       └── #1 O4  Proposed  Reuse unchanged layer thickness
+│   ├── Vertical mixing · 1 Proposed
+│   │   └── #2 O5  Proposed  Check for temporary arrays
+│   └── Tracer transport · 1 Open
 ├── Atmosphere · 1 Open
-│   └── Radiative transfer · 1 Open
-│       └── A1   Open      Reuse optical depths
-└── Ocean · 1 Open
-    ├── Horizontal dynamics · 1 Open
-    │   ├── O1   Open      Check pressure work
-    │   └── O2   Rejected  Reuse changed layer masses
-    ├── Momentum advection · Closed by user
-    ├── Tracer transport · Deferred until restart checks pass
-    └── Vertical mixing · Uninvestigated
+│   └── Radiation · 1 Open
+├── Land
+│   └── Soil thermodynamics · Uninvestigated
+└── Sea ice · Closed by user
 ```
 
 ## Inventory
@@ -37,17 +39,29 @@ Climate model · 2 Open
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
 |---|---|---|---|---|---|---|---|---|---|
 
-Use Performance or Numerical for Kind. Use Open for decisions awaiting review. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+Use Performance or Numerical for Kind. Use Proposed for an eligible, untested idea. Give each proposal a distinct positive integer rank in the current inventory. Record the target profile under Current decision. Explain the priority in Reason and name the next check in Proposed test. Use Open for decisions awaiting review. Use Uninvestigated for a known routine with no specific proposal. Other states include Queued, **Active**, Paused and Deferred. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
 
-### Interactive tree
+## Runtime profiles
 
-The renderer reads the Inventory and Experiment history tables. Use a unique ID per trial and reuse it across these tables. Use one row per ID in each table. Inventory gives the current status and history provides the evidence. Record known uninvestigated routines in the inventory too. Keep branch counts consistent with the text tree.
+Optional. Enter totals first, with the preferred profile first. Give each configuration a distinct name. State the revision, hardware, rank count, averaging method and whether the measurement is historical in Context. Use an Interval such as `per step` or `per model day`.
 
-- **Branch** — Separate levels with ` > `, for example `Ocean > Tracer transport`. Omit the model name.
+| Profile | Interval | Seconds | Context |
+|---|---|---|---|
+
+| Profile | Branch | Seconds |
+|---|---|---|
+
+Use one measured elapsed time per branch over the same interval as its total. Use the exact inventory path without status labels. Omit unmeasured branches. Never sum nested timers or rank times. A shared timer belongs on the common parent. Percentages divide by the profile total. Changing profiles in the HTML keeps the saved priority order.
+
+## Interactive tree
+
+The renderer reads Inventory, Experiment history and optional Runtime profiles. Use the same trial ID in Inventory and Experiment history. Connect timings to trials by branch path. Use one row per ID in each table. Inventory gives the current status and history provides the evidence. Record known uninvestigated routines in the inventory too. Keep branch counts consistent with the text tree.
+
+- **Branch** — Separate levels with ` > `, for example `Ocean > Tracer transport`. Omit the model name. Verify callers against the source. Keep a callee under its caller when known, even if the test was first discussed elsewhere. For shared work, select one path and describe the other callers in the evidence. Append ` · Closed by user` to the excluded branch name. Keep its history and defer its proposed tests.
 - **Source** — Give the verified routine or module and relative file, for example `advect_tracer · ocean/transport.f90`. Leave unknowns blank.
 - **Reason** — Give one sentence for every outcome except Accepted. Mention the actual blocker, result or missing evidence. For Accepted, record the short hash in **Commit** when available.
 
-Keep the table headings and pipe delimiters. Escape a literal pipe as `\|`. Older logs can supply an optional Branch index with one level-three heading per path and ID, Decision, Operation, Source, Reason and Evidence columns. Its labels take precedence. Link evidence with a local Markdown heading anchor. See the [fictional example](../examples/PROBE-demo.md).
+Keep the table headings and pipe delimiters. Escape a literal pipe as `\|`. Older logs can supply an optional Branch index with one level-three heading per path and ID, Decision, Operation, Source, Reason and Evidence columns. Keep its paths and decisions in sync with the inventory. Link evidence with a local Markdown heading anchor. See the [fictional example](../examples/PROBE-demo.md).
 
 ## Campaigns
 
@@ -127,7 +141,7 @@ Use median paired reduction, 100 × (control − candidate) / control per pair. 
 ## Log checks
 
 - **Currency** — Do the decision and next step reflect the latest evidence and current baseline?
-- **Tree** — Can each active test be traced to an eligible branch and inventory ID? Do open counts match distinct unresolved IDs at every level?
+- **Tree** — Can each active test be traced to an eligible branch and inventory ID? Do proposal and open counts match distinct IDs at every level? Do timings match the source interval, revision and caller path?
 - **Inventory** — Do statuses match the history? Move finished tests out of the queue and retain their outcomes.
 - **Evidence** — Does each gain identify its control and scope? Separate measured results from projections and combined gains from individual effects.
 - **Continuity** — Are rejection reasons, user exclusions and conditions for resuming deferred work still visible and respected, including in combinations?
