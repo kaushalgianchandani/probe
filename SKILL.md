@@ -1,6 +1,6 @@
 ---
 name: probe
-description: Profile, optimize and verify numerical calculations in general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, numerical check, optimization experiment, history lookup, benchmark review or contribution draft.
+description: Profile, optimize and verify numerical calculations in general circulation models (GCMs) for oceans, atmospheres and coupled systems. Use only when the user explicitly invokes PROBE for a GCM audit, numerical check, optimization experiment, history lookup, log visualization, benchmark review or contribution draft.
 ---
 
 # ![PROBE icon](assets/probe-icon.svg) PROBE
@@ -11,6 +11,7 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 - `$probe optimize` works through the ranked inventory within scope and budget. Isolate each change before testing combinations.
 - `$probe verify` investigates one routine, symptom or physical property using the [numerical checklist](references/numerical-checklist.md). Skip performance ranking and timing. If no target is clear, ask for one. Use existing evidence and authorized scratch tests. Leave model code and configurations untouched.
 - `$probe history` lists [past experiments](templates/performance-ledger.md#experiment-history) for the requested scope, newest first. Show ID, date, target, kind, test or change, measured result and scope, decision and reason. Include failed and inconclusive attempts. If records are missing or partial, say so. Read only the selected log and linked local evidence, then stop. Never edit files, profile or run tests in this mode.
+- `$probe visualize` renders the existing model log once using [Interactive history](#interactive-history). Write only the HTML snapshot. Skip profiling, model execution and log edits, then stop.
 - `$probe review` evaluates existing evidence without edits or new experiments.
 - `$probe resume` reads the saved profiling tree when present and the inventory. Verify the baseline, inputs, scope and remaining budget. Check any interrupted test before restarting it. Respect pauses and resume in the original mode only when authorized. Reprofile if the baseline changed and keep old results labeled. Default to audit when scope is unclear.
 - `$probe contribute` follows [Contribution drafts](#contribution-drafts) only. Skip the optimization workflow.
@@ -19,7 +20,15 @@ Follow project rules and resource limits. Stay local by default. Never infer per
 
 Read and save the baseline, inventory and experiment history in **`<model-root>/PROBE_LOG.md`**. Use the model checkout’s top level even when invoked from a subdirectory. In Git, run `git rev-parse --show-toplevel` from the model directory. For a non-Git model use its project root. Use another log only when the user or project explicitly specifies one. Never store model records in the installed skill or edit its [blank template](templates/performance-ledger.md).
 
-Use the same path across sessions and commands. Only authorized optimization or verification work may create or update the log. Respect read-only requests. Keep the current decision and next test first. Tag results as Performance or Numerical. Link related IDs and keep detailed evidence below the history. Preserve older entries and their IDs without requiring migration. If the root is unclear or writing is unavailable, report the limitation and keep results in chat. Audits, history lookups and reviews never create a log.
+Use the same path across sessions and commands. Only authorized optimization or verification work may create or update the log. For read-only requests, audits, history and reviews, report relevant inconsistencies in chat and leave files untouched. If the root is unclear or writing is unavailable, keep results in chat and explain why.
+
+On entry or resume, after each batch and before pausing or stopping, run the [log checks](templates/performance-ledger.md#log-checks) for the current scope. Search relevant IDs and recent decisions. When authorized, reconcile the current decision, profiling tree and inventory in place. Add missing sections to older campaign logs as needed. Keep the decision and next test first. Tag results as Performance or Numerical. Link related IDs and keep detailed evidence below the history. Preserve historical entries and IDs. Flag conflicting evidence until resolved. A focused numerical check can update its own record without building a performance tree.
+
+## Interactive history
+
+When authorized optimization or verification work updates the log, including on resume, render once at pause or completion after the log checks. Skip this step for `no HTML`, read-only sessions or projects that prohibit generated files. For an explicit visualization request use the same renderer.
+
+Run `python3 "<installed PROBE directory>/scripts/visualize.py" "<model-root>/PROBE_LOG.md"` with the actual paths. Link the sibling HTML file and flag that it embeds the entire log. Keep it local and untracked. If Python 3.9+ or supported tables are missing, or rendering fails, report why the snapshot is unavailable or stale. Preserve the Markdown and unrelated files.
 
 ## Scope and prior work
 
@@ -32,6 +41,8 @@ Record [campaign provenance](templates/performance-ledger.md#campaign-provenance
 Before proposing a test, check the model’s history for the same operation and hypothesis, including earlier names and older log formats. Reuse comparable results. Revisit a completed test only when the user requests it or a relevant condition changed, such as the implementation, workload, compiler, hardware or hypothesis. Link the prior ID and explain why the outcome could differ.
 
 ## Branch decisions
+
+Use the saved tree as an index. Start with the current decision and relevant branches. Name investigations after the physical quantity or numerical operation in plain language. Record the branch path, verified routine or module and relative source file when known. Give each non-accepted entry a short reason, including what made an unclear result inconclusive. For accepted changes include the commit when available. Keep run labels in the evidence. Update affected branches and their [open counts](templates/performance-ledger.md#profiling-tree) without rebuilding unrelated history.
 
 Follow the user’s priorities. Focus on a selected branch and its descendants until the user broadens scope or the requested work ends. Mark the current target **Active** and eligible alternatives **Open**. Rejecting one experiment leaves its branch open to other ideas.
 

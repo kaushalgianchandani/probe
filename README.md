@@ -4,7 +4,9 @@
 
 PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, test whether faster code preserves the science and track what you’ve already tried.
 
-[**v0.2.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.2.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[**v0.3.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.3.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
+
+**New in v0.3.0** · [Download the interactive example](https://github.com/kaushalgianchandani/probe/releases/download/v0.3.0/PROBE-demo.html) and open it in a browser. Expand a branch to see what was tried and why. The [example data](examples/PROBE-demo.md) are fictional.
 
 ## Get started
 
@@ -19,7 +21,7 @@ Open your model directory and enter `$probe` in Codex or `/probe` in Claude Code
 <details>
 <summary>Manual installation and reproducible versions</summary>
 
-For a reproducible installation, add `Use release v0.2.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, add `Use release v0.3.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 **Manual installation in Codex**
 
@@ -41,6 +43,7 @@ To update a clean checkout on `main`, run `git -C ~/.agents/skills/probe pull --
 | `$probe optimize` | Implement and benchmark improvements. |
 | `$probe verify` | Check a numerical property or investigate a suspected error. |
 | `$probe history` | Review past experiments. |
+| `$probe visualize` | Build an interactive tree from your existing log. |
 | `$probe review` | Evaluate existing evidence. |
 | `$probe resume` | Continue a saved investigation. |
 | `$probe contribute` | Draft a contribution for your review. |
@@ -96,6 +99,8 @@ Target     Ocean dynamics
 ```
 
 **PROBE remembers what you’ve tried.** It uses `PROBE_LOG.md` in your model directory to resume across sessions, including failed and inconclusive experiments. Only authorized optimization or verification runs update the log.
+
+When an authorized campaign pauses or ends with an updated log, your agent also generates `PROBE_LOG.html` locally with Python 3.9+. Select a trial to reveal its rationale or follow the underlined ID to the evidence. The HTML contains the **entire log**. Keep it private and untracked. Append `no HTML` to skip generation.
 
 Steer the search in plain language. Try “Focus on the ocean and defer tracer transport until restart checks pass.”
 

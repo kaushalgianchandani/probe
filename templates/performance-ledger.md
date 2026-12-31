@@ -1,6 +1,6 @@
-# PROBE log
+# Model name
 
-Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blank.
+Replace the title with the model name. Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blank.
 
 ## Current decision
 
@@ -12,25 +12,42 @@ Keep this file at `<model-root>/PROBE_LOG.md`. Leave the installed template blan
 
 ## Profiling tree
 
-Use a nested list so long routine names wrap. Start with **Climate model** and include only components in scope. For a standalone or focused run, label the scope at the root. Give the baseline, timing interval and units once. Mark overlapping costs, unknowns and limits on savings. Link each target to its next measurement or inventory ID.
+Start with the model name and label the scope. Give the profiling revision, interval and units once. Mark overlapping costs and stale measurements. Keep recorded branches and include known uninvestigated routines unless the user requests a narrower view. Give a reason for closing work and a condition for resuming deferred work.
 
-Replace this illustration with the actual branches. Keep the reason for each closure and the condition for resuming deferred work.
+Show **N Open** beside each branch and ancestor with unresolved decisions. Count distinct inventory IDs marked Open in that subtree, including hidden entries. Count a shared ID once per ancestor. Keep active, deferred and uninvestigated work separate. Omit zero counts.
 
-- Climate model
-  - Atmosphere — Open
-  - Ocean
-    - Horizontal dynamics
-      - Geometry reconstruction — **Active** · compare reconstruction calls
-      - Pressure gradients — Open
-      - Momentum advection — Closed · user excluded this calculation
-    - Tracer transport — Deferred · until restart checks pass
+Show up to three relevant trials per branch. Use +N for remaining entries and point to the corresponding history. Include short commit hashes for adopted changes when available. Replace this example with the actual tree.
+
+```text
+Climate model · 2 Open
+├── Atmosphere · 1 Open
+│   └── Radiative transfer · 1 Open
+│       └── A1   Open      Reuse optical depths
+└── Ocean · 1 Open
+    ├── Horizontal dynamics · 1 Open
+    │   ├── O1   Open      Check pressure work
+    │   └── O2   Rejected  Reuse changed layer masses
+    ├── Momentum advection · Closed by user
+    ├── Tracer transport · Deferred until restart checks pass
+    └── Vertical mixing · Uninvestigated
+```
 
 ## Inventory
 
-| Rank | ID | Kind | Target | Proposed test | Expected impact | Status |
-|---|---|---|---|---|---|---|
+| Rank | ID | Kind | Target | Proposed test | Expected impact | Status | Branch | Source | Reason |
+|---|---|---|---|---|---|---|---|---|---|
 
-Use Performance or Numerical for Kind. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+Use Performance or Numerical for Kind. Use Open for decisions awaiting review. Use Pending, Queued, **Active**, Paused or Deferred for Status. Mark the planned batch Queued. Time one test at a time. Record a result or deferral reason for each ID. Preserve IDs when reranking. Give retests and combinations new IDs and link their predecessors.
+
+### Interactive tree
+
+The renderer reads the Inventory and Experiment history tables. Use a unique ID per trial and reuse it across these tables. Use one row per ID in each table. Inventory gives the current status and history provides the evidence. Record known uninvestigated routines in the inventory too. Keep branch counts consistent with the text tree.
+
+- **Branch** — Separate levels with ` > `, for example `Ocean > Tracer transport`. Omit the model name.
+- **Source** — Give the verified routine or module and relative file, for example `advect_tracer · ocean/transport.f90`. Leave unknowns blank.
+- **Reason** — Give one sentence for every outcome except Accepted. Mention the actual blocker, result or missing evidence. For Accepted, record the short hash in **Commit** when available.
+
+Keep the table headings and pipe delimiters. Escape a literal pipe as `\|`. Older logs can supply an optional Branch index with one level-three heading per path and ID, Decision, Operation, Source, Reason and Evidence columns. Its labels take precedence. Link evidence with a local Markdown heading anchor. See the [fictional example](../examples/PROBE-demo.md).
 
 ## Campaigns
 
@@ -71,8 +88,8 @@ Update when reassessing or stopping optimization.
 
 ## Experiment history
 
-| ID | Date | Kind | Baseline | Target | Measured result and scope | Decision |
-|---|---|---|---|---|---|---|
+| ID | Date | Kind | Baseline | Target | Measured result and scope | Decision | Branch | Source | Reason | Commit |
+|---|---|---|---|---|---|---|---|---|---|---|
 
 Move completed tests here, newest first. Link each ID to its evidence. Include failures and inconclusive results. Use Recommended or Rejected for performance decisions and Pass or Fail for numerical checks. Either can be Inconclusive. Record adoption separately.
 
@@ -106,3 +123,11 @@ Use one compact row per measured scope. Link the original baseline and final exp
 |---|---|---|---|---|---|---|---|---|
 
 Use median paired reduction, 100 × (control − candidate) / control per pair. Report the median of paired control minus candidate times in the stated unit. Negative savings indicate a slowdown. MAD is the median absolute deviation of the paired percentages. Speedup is median control time divided by median candidate time. Net lines equal additions minus removals in the final diff. Exclude formatting, tests and documentation. Never sum intermediate gains or line counts.
+
+## Log checks
+
+- **Currency** — Do the decision and next step reflect the latest evidence and current baseline?
+- **Tree** — Can each active test be traced to an eligible branch and inventory ID? Do open counts match distinct unresolved IDs at every level?
+- **Inventory** — Do statuses match the history? Move finished tests out of the queue and retain their outcomes.
+- **Evidence** — Does each gain identify its control and scope? Separate measured results from projections and combined gains from individual effects.
+- **Continuity** — Are rejection reasons, user exclusions and conditions for resuming deferred work still visible and respected, including in combinations?
