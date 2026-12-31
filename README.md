@@ -2,7 +2,7 @@
 
 PROBE is an open-source AI agent skill for optimizing **general circulation models (GCMs)**. It helps you find bottlenecks, measure how much time a change saves and check that the science holds up.
 
-[**Latest release · v0.4.1**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.4.1) · [Roadmap](#roadmap) · [Contribute](#contributing)
+[**Latest release · v0.5.0**](https://github.com/kaushalgianchandani/probe/releases/tag/v0.5.0) · [Roadmap](#roadmap) · [Contribute](#contributing)
 
 ## Get started
 
@@ -17,7 +17,7 @@ From your model directory, enter `$probe` in Codex or `/probe` in Claude Code. T
 <details>
 <summary>Manual installation and reproducible versions</summary>
 
-For a reproducible installation, add `Use release v0.4.1.` to the prompt. See the [installation guide for agents](INSTALL.md).
+For a reproducible installation, add `Use release v0.5.0.` to the prompt. See the [installation guide for agents](INSTALL.md).
 
 **Manual installation in Codex**
 
@@ -78,7 +78,7 @@ In [optimize mode](SKILL.md#3-optimize), PROBE tests each change separately agai
 
 ## Explore your results
 
-[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.4.1/PROBE-demo.html) and open it in a browser. It uses [fictional data](examples/PROBE-demo.md). Switch profiles to compare timings, select **Proposed** for ranked ideas or **Open** for pending decisions, and follow an underlined ID to the evidence.
+[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.5.0/PROBE-demo.html) and open it in a browser. It uses [fictional data](examples/PROBE-demo.md). Switch profiles to compare timings, select **Proposed** for ranked ideas or **Open** for pending decisions, and follow an underlined ID to the evidence.
 
 **PROBE remembers what you’ve tried.** Authorized optimization and verification runs update `PROBE_LOG.md` in your model directory. The agent can resume from that record across sessions, including failed and inconclusive experiments.
 
