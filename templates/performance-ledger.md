@@ -66,6 +66,13 @@ Enter totals before branch timings. Give each configuration a distinct name. Sta
 
 Use one measured elapsed time per branch over the same interval as its total. Use the exact inventory path without status labels. Omit unmeasured branches. Never sum nested timers or rank times. A shared timer belongs on the common parent. Percentages divide by the profile total. Changing profiles in the HTML keeps the saved priority order.
 
+**Execution** shows just the selected profile. Use caller paths and include measured parents. Compare each parent with its immediate children using the same clock, rank statistic and window. If nonoverlapping children cover only part of a parent, record the difference as a child named Other work and explain the calculation in Evidence. Leave unknown gaps visible when subtraction is unsafe. Never rescale timings to reach 100%.
+
+List cross-cutting measurements separately. For example, communication time may already contribute to several routines. Each row below appears under Overlapping work in Execution and stays out of the branch totals.
+
+| Profile | Overlap | Seconds |
+|---|---|---|
+
 ## Interactive tree
 
 The renderer reads Inventory, Experiment history and optional Runtime profiles. Use the same trial ID in Inventory and Experiment history. Connect timings to trials by branch path. Use one row per ID in each table. Inventory gives the current status and history provides the evidence. Record known uninvestigated routines in the inventory too. Keep branch counts consistent with the text tree.

@@ -78,7 +78,9 @@ In [optimize mode](SKILL.md#3-optimize), PROBE tests each change separately agai
 
 ## Explore your results
 
-[Download the interactive demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.5.0/PROBE-demo.html) and open it in a browser. It uses [fictional data](examples/PROBE-demo.md). Switch profiles to compare timings, select **Proposed** for ranked ideas or **Open** for pending decisions, and follow an underlined ID to the evidence.
+Select **Execution** to follow measured calls. Overlapping costs such as MPI waiting appear separately. Choose **All entries** to see the experiments attached to each branch, **Proposed** for ranked ideas or **Open** for pending decisions.
+
+To try the current viewer, run `python3 scripts/visualize.py examples/PROBE-demo.md` from the repository and open `examples/PROBE-demo.html`. The [fictional data](examples/PROBE-demo.md) also power the [earlier v0.5.0 demo](https://github.com/kaushalgianchandani/probe/releases/download/v0.5.0/PROBE-demo.html), which predates the Execution view.
 
 **PROBE remembers what you’ve tried.** Authorized optimization and verification runs update `PROBE_LOG.md` in your model directory. The agent can resume from that record across sessions, including failed and inconclusive experiments.
 

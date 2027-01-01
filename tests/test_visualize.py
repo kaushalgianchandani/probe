@@ -23,7 +23,7 @@ class HistoryTests(unittest.TestCase):
         self.assertNotIn('<script', page)
 
     def test_profile_and_priority_views(self):
-        tree, proposed, decisions = render(DEMO).split('<section class="selection')
+        tree, proposed, decisions, execution = render(DEMO).split('<section class="selection')
         self.assertIn('class="user-closed">Closed by user', tree)
         self.assertIn('class="proposed">2 Proposed', tree)
         self.assertIn('01:00</strong><span>(60.0%)', tree)
@@ -35,10 +35,40 @@ class HistoryTests(unittest.TestCase):
         self.assertIn('Effort · Low', proposed)
         self.assertNotIn('Effort ·', decisions)
         self.assertIn('>O3</a>', decisions)
+        self.assertIn('v3"', execution)
+        self.assertIn('Execution profile', execution)
+        self.assertIn('execution:Coupled:Ocean', execution)
+        self.assertNotIn('class="trialid"', execution.split('<aside>')[0])
         self.assertNotIn('>O3</a>', proposed)
         swapped = DEMO.replace('1 | O4', '3 | O4')
         ranked = render(swapped).split('<section class="selection')[1]
         self.assertLess(ranked.index('>O5</a>'), ranked.index('>O4</a>'))
+
+    def test_execution_without_trials(self):
+        text = """# Model
+## Runtime profiles
+| Profile | Interval | Seconds | Context |
+|---|---|---|---|
+| Current | per step | 10 | Wall time |
+
+| Profile | Branch | Seconds |
+|---|---|---|
+| Current | Solver | 10 |
+| Current | Solver > Flux | 6 |
+
+| Profile | Overlap | Seconds |
+|---|---|---|
+| Current | MPI & I/O | 4 |
+"""
+        tree, execution = render(text).split('<aside>')[0].split('<section class="selection')
+        self.assertNotIn("MPI &amp; I/O", tree)
+        self.assertIn('v1"', execution)
+        self.assertIn('Overlapping work', execution)
+        self.assertIn('MPI &amp; I/O', execution)
+        self.assertIn('(40.0%)', execution)
+        self.assertNotIn('Other work', execution)
+        with self.assertRaises(ValueError):
+            render(text.replace("MPI & I/O", "Solver"))
 
     def test_invalid_profile_or_priority(self):
         for bad in ('NaN', 'inf', '-1', '101', 'bad'):

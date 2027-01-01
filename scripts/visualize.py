@@ -49,6 +49,7 @@ class Profile:
     interval: str
     context: str
     times: dict = field(default_factory=dict)
+    overlaps: dict = field(default_factory=dict)
 
 
 def read_time(profiles, row, line):
@@ -57,12 +58,13 @@ def read_time(profiles, row, line):
         seconds = float(row["seconds"])
         if not name or not isfinite(seconds) or seconds < 0:
             raise ValueError
-        if "branch" in row:
-            path = row["branch"]
+        if "branch" in row or "overlap" in row:
             profile = profiles[name]
-            if not path or path in profile.times or seconds > profile.total:
+            path = row.get("branch", row.get("overlap"))
+            if not path or path in profile.times or path in profile.overlaps or seconds > profile.total:
                 raise ValueError
-            profile.times[path] = seconds
+            target = profile.times if "branch" in row else profile.overlaps
+            target[path] = seconds
         else:
             if not seconds or name in profiles or not row["interval"]:
                 raise ValueError
@@ -211,7 +213,7 @@ def paths(entries, profiles):
     for item in entries:
         if item.status.lower() == "proposed" and any(item.branch == p or item.branch.startswith(p + " > ") for p in closed):
             raise ValueError(f"Defer proposal {item.id} under the user-closed branch.")
-    if not root:
+    if not root and not any(p.overlaps for p in profiles.values()):
         raise ValueError("Add branch measurements or an inventory to the log.")
     return root, closed
 
@@ -223,10 +225,10 @@ def duration(seconds):
     return f"{minutes:02}:{seconds:02}"
 
 
-def timers(profiles, path):
+def timers(profiles, path, *, overlap=False):
     result = []
     for i, profile in enumerate(profiles.values()):
-        seconds = profile.times.get(path)
+        seconds = (profile.overlaps if overlap else profile.times).get(path)
         if seconds is None:
             continue
         share = seconds / profile.total * 100
@@ -284,7 +286,7 @@ def record(item, shared="", profiles=None):
             f'<div class="result"><p>{reason}</p>{impact}</div></details></li>')
 
 
-def tree(nodes, profiles, closed, parent=""):
+def tree(nodes, profiles, closed, parent="", key="branch"):
     body, counts = [], Counter()
     sources = {x.source for x in nodes.get(None, [])}
     shared = sources.pop() if len(sources) == 1 and len(nodes) == 1 else ""
@@ -295,7 +297,7 @@ def tree(nodes, profiles, closed, parent=""):
             body.append("<ul>" + "".join(record(x, shared) for x in items) + "</ul>")
             continue
         path = f"{parent} > {name}" if parent else name
-        content, sub, source = tree(child, profiles, closed, path)
+        content, sub, source = tree(child, profiles, closed, path, key)
         counts.update(sub)
         ref = f' <code>{escape(source)}</code>' if source else ""
         badges = ""
@@ -310,10 +312,26 @@ def tree(nodes, profiles, closed, parent=""):
                  f'{timers(profiles, path)}')
         if content:
             opened = " open" if not parent and path not in closed and len(nodes) == 1 else ""
-            body.append(f'<details data-key="branch:{escape(path)}"{opened}><summary class="branch">{label}</summary>{content}</details>')
+            body.append(f'<details data-key="{escape(key)}:{escape(path)}"{opened}><summary class="branch">{label}</summary>{content}</details>')
         else:
             body.append(f'<div class="branch leaf">{label}</div>')
     return "".join(body), counts, shared
+
+
+def execution(profiles):
+    panels = []
+    for i, (name, profile) in enumerate(profiles.items()):
+        body = ""
+        if profile.times:
+            nodes, closed = paths([], {name: profile})
+            body, _, _ = tree(nodes, profiles, closed, key=f"execution:{name}")
+        if profile.overlaps:
+            body += '<h3>Overlapping work</h3><p class="help">Included in the measured interval. Do not add these times.</p>'
+            for label in profile.overlaps:
+                body += (f'<div class="branch leaf"><span class="label">{escape(label)}</span>'
+                         f'{timers(profiles, label, overlap=True)}</div>')
+        panels.append(f'<div class="timing p{i}">{body or "No branch measurements recorded."}</div>')
+    return "".join(panels)
 
 
 def render(text, *, viewer=None):
@@ -333,6 +351,12 @@ def render(text, *, viewer=None):
             note = '<p class="help">Branch runtime (% of total) · Switching profiles changes timings only. Savings require a comparison.</p>'
         lists.append(f'<section class="selection v{len(lists)+1}"><h3>{heading}</h3>{note}<ul>'
                      + "".join(record(x, profiles=profiles) for x in items) + "</ul></section>")
+    if any(p.times or p.overlaps for p in profiles.values()):
+        labels.append("Execution")
+        lists.append(f'<section class="selection v{len(lists)+1}"><h3>Execution profile</h3>'
+                     '<p class="help">Expand a caller to see its measured work. Each share uses the full interval. '
+                     'Parent times include their children. Unmeasured work can leave a gap.</p>'
+                     + execution(profiles) + '</section>')
     log = "\n".join(f'<span id="L{i}">{i:4}  {escape(line)}</span>' for i, line in enumerate(text.splitlines(), 1))
     page = Template((ROOT / "templates/history.html").read_text(encoding="utf-8"))
     commits = {x.commit for x in rows if x.status.lower() == "accepted" and x.commit}

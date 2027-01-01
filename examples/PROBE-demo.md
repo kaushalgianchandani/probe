@@ -35,6 +35,10 @@ The ocean takes 60 s of a 100 s model day on 16 ranks. Start with repeated geome
 | Local | Ocean > Horizontal dynamics > Geometry reconstruction | 0.44 |
 | Local | Atmosphere | 0.55 |
 
+| Profile | Overlap | Seconds |
+|---|---|---|
+| Coupled | MPI waiting | 8 |
+
 ## Inventory
 
 | Rank | ID | Kind | Target | Proposed test | Expected impact | Effort | Status | Branch | Source | Reason |
