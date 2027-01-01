@@ -155,6 +155,7 @@ Use median paired reduction, 100 × (control − candidate) / control per pair. 
 
 - **Currency** — Do the decision and next step reflect the latest evidence and current baseline?
 - **Tree** — Can each active test be traced to an eligible branch and inventory ID? Do proposal and open counts match distinct IDs at every level? Do timings match the source interval, revision and caller path?
-- **Inventory** — Do statuses match the history? Move finished tests out of the queue and retain their outcomes.
+- **Coverage** — For the current hotspot, which earlier changes transfer and why? Do checked questions link to trial outcomes?
+- **Inventory** — Does the next test still outrank alternatives across eligible branches after the latest batch? Do statuses match the history? Move finished tests out of the queue and retain their outcomes.
 - **Evidence** — Does each gain identify its control and scope? Separate measured results from projections and combined gains from individual effects.
 - **Continuity** — Are rejection reasons, user exclusions and conditions for resuming deferred work still visible and respected, including in combinations?
